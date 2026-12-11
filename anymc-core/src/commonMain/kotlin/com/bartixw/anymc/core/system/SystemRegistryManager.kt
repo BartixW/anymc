@@ -208,20 +208,32 @@ object SystemRegistryManager {
         val iconPath = iconFile?.absolutePath ?: exePath
         val installDir = executableFile.parentFile.absolutePath
 
-        // 1. Registry Uninstall Entry
-        val regKey = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\AnyMC"
+        val escapePs = { s: String -> s.replace("'", "''") }
         val uninstallCmd = "\"$exePath\" --uninstall"
         val quietUninstallCmd = "\"$exePath\" --uninstall --quiet"
 
-        runCommand("reg", "add", regKey, "/v", "DisplayName", "/t", "REG_SZ", "/d", appName, "/f")
-        runCommand("reg", "add", regKey, "/v", "DisplayVersion", "/t", "REG_SZ", "/d", version, "/f")
-        runCommand("reg", "add", regKey, "/v", "Publisher", "/t", "REG_SZ", "/d", "BartixW", "/f")
-        runCommand("reg", "add", regKey, "/v", "InstallLocation", "/t", "REG_SZ", "/d", installDir, "/f")
-        runCommand("reg", "add", regKey, "/v", "DisplayIcon", "/t", "REG_SZ", "/d", iconPath, "/f")
-        runCommand("reg", "add", regKey, "/v", "UninstallString", "/t", "REG_SZ", "/d", uninstallCmd, "/f")
-        runCommand("reg", "add", regKey, "/v", "QuietUninstallString", "/t", "REG_SZ", "/d", quietUninstallCmd, "/f")
-        runCommand("reg", "add", regKey, "/v", "NoModify", "/t", "REG_DWORD", "/d", "1", "/f")
-        runCommand("reg", "add", regKey, "/v", "NoRepair", "/t", "REG_DWORD", "/d", "1", "/f")
+        val regPsScript = """
+            ${'$'}regPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AnyMC'
+            if (-not (Test-Path ${'$'}regPath)) { New-Item -Path ${'$'}regPath -Force | Out-Null }
+            Set-ItemProperty -Path ${'$'}regPath -Name 'DisplayName' -Value '${escapePs(appName)}'
+            Set-ItemProperty -Path ${'$'}regPath -Name 'DisplayVersion' -Value '${escapePs(version)}'
+            Set-ItemProperty -Path ${'$'}regPath -Name 'Publisher' -Value 'BartixW'
+            Set-ItemProperty -Path ${'$'}regPath -Name 'InstallLocation' -Value '${escapePs(installDir)}'
+            Set-ItemProperty -Path ${'$'}regPath -Name 'DisplayIcon' -Value '${escapePs(iconPath)}'
+            Set-ItemProperty -Path ${'$'}regPath -Name 'UninstallString' -Value '${escapePs(uninstallCmd)}'
+            Set-ItemProperty -Path ${'$'}regPath -Name 'QuietUninstallString' -Value '${escapePs(quietUninstallCmd)}'
+            Set-ItemProperty -Path ${'$'}regPath -Name 'NoModify' -Type DWord -Value 1
+            Set-ItemProperty -Path ${'$'}regPath -Name 'NoRepair' -Type DWord -Value 1
+            Set-ItemProperty -Path ${'$'}regPath -Name 'NoRemove' -Type DWord -Value 0
+        """.trimIndent()
+
+        val tempRegScript = File.createTempFile("register_app", ".ps1")
+        try {
+            tempRegScript.writeText(regPsScript)
+            runCommand("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", tempRegScript.absolutePath)
+        } finally {
+            tempRegScript.delete()
+        }
 
         val resolveWindowsFolder = { folderType: String, fallbackPath: String ->
             val file = File(fallbackPath)
