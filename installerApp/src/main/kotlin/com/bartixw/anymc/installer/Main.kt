@@ -103,7 +103,7 @@ private fun ensureNativeEnvironmentAndRelaunchIfNeeded(args: Array<String>): Boo
     // 1. Extract embedded native libraries into /tmp/anymc_installer_run
     extractEmbeddedNativesTo(tempRunDir, libDir, serverDir, xawtDir, headlessDir, binDir, binServerDir)
 
-    // 2. Set System Properties in BOTH parent and child processes
+    // 2. Set System Properties
     val allLibDirs = listOf(serverDir, xawtDir, headlessDir, libDir, binServerDir, binDir, tempRunDir)
     val libraryPathStr = allLibDirs.joinToString(File.pathSeparator) { it.absolutePath }
 
@@ -111,70 +111,7 @@ private fun ensureNativeEnvironmentAndRelaunchIfNeeded(args: Array<String>): Boo
     System.setProperty("java.library.path", libraryPathStr)
     System.setProperty("org.lwjgl.librarypath", tempRunDir.absolutePath)
 
-    val isLoaded = System.getenv("ANYMC_NATIVE_LOADED") == "1"
-    if (isLoaded) return false
-
-    val isNativeImage = try {
-        val clazz = Class.forName("org.graalvm.nativeimage.ImageInfo")
-        val method = clazz.getMethod("inImageCode")
-        (method.invoke(null) as? Boolean) == true
-    } catch (_: Throwable) {
-        System.getProperty("org.graalvm.nativeimage.imagepath") != null
-    }
-
-    if (!isNativeImage) return false
-
-    val runningExePath = try {
-        val cmd = ProcessHandle.current().info().command().orElse(null)
-        if (!cmd.isNullOrBlank() && File(cmd).exists()) {
-            cmd
-        } else {
-            System.getProperty("org.graalvm.nativeimage.imagepath")
-        }
-    } catch (_: Throwable) {
-        System.getProperty("org.graalvm.nativeimage.imagepath")
-    }
-
-    if (runningExePath.isNullOrBlank() || !File(runningExePath).exists()) return false
-
-    return try {
-        // 3. Copy running binary into /tmp/anymc_installer_run/
-        val sourceExe = File(runningExePath)
-        val targetExe = File(tempRunDir, sourceExe.name)
-        if (sourceExe.canonicalPath != targetExe.canonicalPath) {
-            sourceExe.copyTo(targetExe, overwrite = true)
-        }
-        if (!PlatformUtils.getCurrentOS().lowercase().contains("win")) {
-            targetExe.setExecutable(true)
-        }
-
-        // 4. Relaunch process inside /tmp/anymc_installer_run/ with LD_LIBRARY_PATH & ANYMC_NATIVE_LOADED=1
-        val os = PlatformUtils.getCurrentOS().lowercase()
-        val pb = ProcessBuilder(listOf(targetExe.absolutePath) + args.toList())
-        val env = pb.environment()
-        env["ANYMC_NATIVE_LOADED"] = "1"
-
-        if (os.contains("win")) {
-            val pathKey = env.keys.firstOrNull { it.equals("PATH", ignoreCase = true) } ?: "PATH"
-            val winPathsStr = allLibDirs.joinToString(";") { it.absolutePath }
-            env[pathKey] = "$winPathsStr;" + (env[pathKey] ?: "")
-        } else {
-            val ldKey = "LD_LIBRARY_PATH"
-            val existingLd = env[ldKey] ?: ""
-            val linuxPathsStr = allLibDirs.joinToString(":") { it.absolutePath }
-            env[ldKey] = "$linuxPathsStr:$existingLd"
-        }
-
-        println("Main: Self-extracting native payload to ${tempRunDir.absolutePath} and executing...")
-        val process = pb.inheritIO().start()
-        val exitCode = process.waitFor()
-
-        tempRunDir.deleteRecursively()
-        kotlin.system.exitProcess(exitCode)
-    } catch (e: Exception) {
-        println("Main: Self-extract relaunch notice: ${e.message}")
-        false
-    }
+    return false
 }
 
 private fun extractEmbeddedNativesTo(
