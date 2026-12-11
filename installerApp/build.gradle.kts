@@ -101,6 +101,7 @@ graalvmNative {
 
         buildArgs.add("-H:Class=com.bartixw.anymc.installer.MainKt")
         buildArgs.add("-Djava.library.path=.")
+        buildArgs.add("-march=compatibility")
         buildArgs.add("--no-fallback")
         buildArgs.add("--enable-preview")
         buildArgs.add("-H:+UnlockExperimentalVMOptions")
