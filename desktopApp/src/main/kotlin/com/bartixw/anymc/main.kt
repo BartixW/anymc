@@ -80,6 +80,9 @@ import kotlin.system.exitProcess
 fun main(args: Array<String> = emptyArray()) {
     PlatformUtils.initialize(StandardPlatformPaths("AnyMC"))
 
+    // Record launcher start for Rewind
+    com.bartixw.anymc.managers.RewindManager.recordLauncherStart()
+
     val argsMap = args.toList().chunked(2).associate { if (it.size == 2) it[0] to it[1] else it[0] to "" }
     val updateApiHost = argsMap["--update-api-host"] ?: argsMap["--api-host"]
     if (!updateApiHost.isNullOrBlank()) {
@@ -99,8 +102,6 @@ fun main(args: Array<String> = emptyArray()) {
         }
         System.setProperty("java.home", path)
     }
-
-    PlatformUtils.initialize(StandardPlatformPaths("AnyMC"))
 
     // Handle CLI --uninstall argument (e.g. invoked by Windows Settings "Uninstall" button)
     if (args.contains("--uninstall") || args.contains("/uninstall")) {

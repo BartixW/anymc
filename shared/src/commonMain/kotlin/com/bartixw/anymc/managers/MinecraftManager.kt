@@ -73,6 +73,9 @@ object MinecraftManager {
     val downloadStatus = _downloadStatus.asStateFlow()
 
     private var gameProcess: Process? = null
+    private var activeSessionId: String? = null
+    private var sessionHeartbeatJob: Job? = null
+    private var sessionKilled = false
     private val _minecraftStatus = MutableStateFlow(MinecraftStatus.READY)
     val minecraftStatus = _minecraftStatus.asStateFlow()
 
@@ -399,6 +402,25 @@ object MinecraftManager {
             pb.environment()["LD_LIBRARY_PATH"] = (ldPaths + listOfNotNull(pb.environment()["LD_LIBRARY_PATH"])).joinToString(File.pathSeparator)
         }
         val startTime = Instant.now()
+        val configFile = baseDir.resolve("AnyMC.json")
+        val installationName = if (configFile.exists()) {
+            runCatching { json.decodeFromString<AnyMCInstallationData>(configFile.readText()).name }.getOrNull() ?: baseDir.name
+        } else {
+            baseDir.name
+        }
+        val installationId = baseDir.name
+        RewindManager.recordInstanceActivity(installationId, installationName, baseDir)
+
+        val activeAccount = AccountManager.activeAccount
+        val accountUuid = activeAccount?.uuid ?: playerUuid
+        val username = activeAccount?.username ?: "Player"
+
+        val sessionId = java.util.UUID.randomUUID().toString()
+        sessionKilled = false
+        activeSessionId = sessionId
+        val sessionJob = RewindManager.startGameSession(sessionId, installationId, installationName, accountUuid, username, baseDir)
+        sessionHeartbeatJob = sessionJob
+
         val process = pb.start().also { gameProcess = it }
         _minecraftStatus.update { MinecraftStatus.LAUNCHED }
         _lastCrashLog.update { null }
@@ -433,6 +455,9 @@ object MinecraftManager {
             gameProcess = null
             logReaderJob.join()
 
+            sessionJob.cancel()
+            activeSessionId = null
+
             val endTime = Instant.now()
             val playTimeSeconds = ChronoUnit.SECONDS.between(startTime, endTime)
             if (playTimeSeconds > 5) {
@@ -440,6 +465,10 @@ object MinecraftManager {
             }
 
             val crashContent = crashLogPath?.let { runCatching { File(it).readText() }.getOrNull() }
+            if (!sessionKilled) {
+                val exitStatus = if (crashContent != null || exitValue != 0) "CRASHED" else "NORMAL"
+                RewindManager.endGameSession(sessionId, exitStatus, playTimeSeconds)
+            }
 
             if (crashContent != null || exitValue != 0) {
                 val finalLog = crashContent ?: _consoleLogs.value.joinToString("\n")
@@ -454,6 +483,9 @@ object MinecraftManager {
                 gameProcess = null
                 logReaderJob.join()
 
+                sessionJob.cancel()
+                activeSessionId = null
+
                 val endTime = Instant.now()
                 val playTimeSeconds = ChronoUnit.SECONDS.between(startTime, endTime)
                 if (playTimeSeconds > 5) {
@@ -461,6 +493,10 @@ object MinecraftManager {
                 }
 
                 val crashContent = crashLogPath?.let { runCatching { File(it).readText() }.getOrNull() }
+                if (!sessionKilled) {
+                    val exitStatus = if (crashContent != null || exitValue != 0) "CRASHED" else "NORMAL"
+                    RewindManager.endGameSession(sessionId, exitStatus, playTimeSeconds)
+                }
 
                 if (crashContent != null || exitValue != 0) {
                     val finalLog = crashContent ?: _consoleLogs.value.joinToString("\n")
@@ -473,7 +509,16 @@ object MinecraftManager {
         }
     }
 
-    fun killGame() { gameProcess?.destroy(); _minecraftStatus.update { MinecraftStatus.KILLING } }
+    fun killGame() { 
+        gameProcess?.destroy() 
+        _minecraftStatus.update { MinecraftStatus.KILLING }
+        sessionKilled = true
+        activeSessionId?.let { id ->
+            RewindManager.endGameSession(id, "KILLED", 0)
+            activeSessionId = null
+            sessionHeartbeatJob?.cancel()
+        }
+    }
     suspend fun getAvailableJavaRuntimes(): List<JavaVersion> = withContext(Dispatchers.IO) {
         try {
             val platformKey = getPlatformKey()

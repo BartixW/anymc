@@ -48,6 +48,13 @@ object AccountManager : BasePersistentDataManager<AccountListData>(
     }
 
     fun addAccount(account: Account) {
+        val typeStr = when (account) {
+            is Account.Microsoft -> "microsoft"
+            is Account.ElyBy -> "elyby"
+            else -> "offline"
+        }
+        RewindManager.recordAccountActivity(account.uuid, account.username, typeStr)
+
         update { current ->
             val updatedAccounts = current.accounts.toMutableList()
             // Replace if already exists
@@ -63,6 +70,14 @@ object AccountManager : BasePersistentDataManager<AccountListData>(
     }
 
     fun setActiveAccount(uuid: String) {
+        data.value.accounts.find { it.uuid == uuid }?.let { account ->
+            val typeStr = when (account) {
+                is Account.Microsoft -> "microsoft"
+                is Account.ElyBy -> "elyby"
+                else -> "offline"
+            }
+            RewindManager.recordAccountActivity(account.uuid, account.username, typeStr)
+        }
         update { it.copy(activeAccountUuid = uuid) }
     }
 
