@@ -102,6 +102,7 @@ import com.bartixw.anymc.ui.components.v2.Button
 import com.bartixw.anymc.ui.components.v2.ButtonType
 import com.bartixw.anymc.ui.components.v2.Dialog
 import com.bartixw.anymc.ui.components.v2.Icon
+import com.bartixw.anymc.ui.components.v2.ListItem
 import com.bartixw.anymc.ui.components.v2.LoadingIndicator
 import com.bartixw.anymc.ui.components.v2.Text
 import com.bartixw.anymc.ui.theme.MinecraftTheme
@@ -196,9 +197,7 @@ fun WorldsTab(
                         LazyVerticalGrid(
                             columns = GridCells.Adaptive(minSize = 350.dp),
                             modifier = Modifier.weight(1f).fillMaxHeight(),
-                            contentPadding = PaddingValues(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            contentPadding = PaddingValues(16.dp)
                         ) {
                             items(
                                 items = worldsState.worlds,
@@ -296,64 +295,62 @@ fun WorldListItem(
 
     val playtimeStr = if (stats != null) formatPlayTime(stats.playTimeSeconds) else null
 
-    Column(
-        Modifier
-            .height(IntrinsicSize.Max)
-            .border(2.dp, MinecraftTheme.colors.dialogBorder)
-            .background(MinecraftTheme.colors.dialogBackground)
-            .padding(16.dp)
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (bitmap != null) Image(
-                bitmap = bitmap,
-                contentDescription = null,
-                modifier = Modifier.size(48.dp)
-            )
-            Text(
-                text = worldItem.name,
-                style = MinecraftTheme.typographyPixel
-            )
-        }
-        Spacer(Modifier.size(8.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+    ListItem {
+        Column(
+            Modifier.height(IntrinsicSize.Max)
         ) {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Res.drawable.ic_heart, null, tint = MinecraftTheme.colors.textSecondary)
-                    Text(stringResource(Res.string.versions_world_gamemode_label, gameModeStr), style = TextStyle(color = MinecraftTheme.colors.textSecondary))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (bitmap != null) Image(
+                    bitmap = bitmap,
+                    contentDescription = null,
+                    modifier = Modifier.size(48.dp)
+                )
+                Text(
+                    text = worldItem.name,
+                    style = MinecraftTheme.typographyPixel
+                )
+            }
+            Spacer(Modifier.size(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Res.drawable.ic_heart, null, tint = MinecraftTheme.colors.textSecondary)
+                        Text(stringResource(Res.string.versions_world_gamemode_label, gameModeStr), style = TextStyle(color = MinecraftTheme.colors.textSecondary))
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Res.drawable.ic_clock, null, tint = MinecraftTheme.colors.textSecondary)
+                        Text(stringResource(Res.string.versions_world_last_played_label, if (stats != null) "\n" + lastPlayedStr else lastPlayedStr), style = TextStyle(color = MinecraftTheme.colors.textSecondary))
+                    }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Res.drawable.ic_clock, null, tint = MinecraftTheme.colors.textSecondary)
-                    Text(stringResource(Res.string.versions_world_last_played_label, if (stats != null) "\n" + lastPlayedStr else lastPlayedStr), style = TextStyle(color = MinecraftTheme.colors.textSecondary))
+                if (stats != null) Column {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Res.drawable.ic_hourglass, null, tint = MinecraftTheme.colors.textSecondary)
+                        Text(stringResource(Res.string.versions_world_play_time_label, playtimeStr!!), style = TextStyle(color = MinecraftTheme.colors.textSecondary))
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Res.drawable.ic_skull, null, tint = MinecraftTheme.colors.textSecondary)
+                        Text(stringResource(Res.string.versions_world_deaths_label, deathsStr!!), style = TextStyle(color = MinecraftTheme.colors.textSecondary))
+                    }
                 }
             }
-            if (stats != null) Column {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Res.drawable.ic_hourglass, null, tint = MinecraftTheme.colors.textSecondary)
-                    Text(stringResource(Res.string.versions_world_play_time_label, playtimeStr!!), style = TextStyle(color = MinecraftTheme.colors.textSecondary))
-                }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Res.drawable.ic_skull, null, tint = MinecraftTheme.colors.textSecondary)
-                    Text(stringResource(Res.string.versions_world_deaths_label, deathsStr!!), style = TextStyle(color = MinecraftTheme.colors.textSecondary))
-                }
-            }
-        }
-        Spacer(Modifier.size(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-            if (stats != null) Button(
-                content = { Text(stringResource(Res.string.versions_page_stats)) },
-                onClick = onStatsShow
-            )
+            Spacer(Modifier.size(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                if (stats != null) Button(
+                    content = { Text(stringResource(Res.string.versions_page_stats)) },
+                    onClick = onStatsShow
+                )
 
-            Button(
-                content = { Text(stringResource(Res.string.common_play).uppercase()) },
-                type = ButtonType.Hero,
-                disabled = minecraftStatus != MinecraftStatus.READY,
-                onClick = onLaunch
-            )
+                Button(
+                    content = { Text(stringResource(Res.string.common_play).uppercase()) },
+                    type = ButtonType.Hero,
+                    disabled = minecraftStatus != MinecraftStatus.READY,
+                    onClick = onLaunch
+                )
+            }
         }
     }
 }

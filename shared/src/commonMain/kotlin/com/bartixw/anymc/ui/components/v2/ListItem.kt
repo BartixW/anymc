@@ -16,8 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.bartixw.anymc.managers.ConfigManager
+import com.bartixw.anymc.ui.bottomBorder
+import com.bartixw.anymc.ui.leftBorder
+import com.bartixw.anymc.ui.rightBorder
 import com.bartixw.anymc.ui.theme.MinecraftTheme
-import com.bartixw.anymc.ui.topAndBottomBorder
+import com.bartixw.anymc.ui.topBorder
 
 @Composable
 fun ListItem(
@@ -31,12 +34,27 @@ fun ListItem(
         modifier = baseModifier
             .then(if (config.nonPixelUI) Modifier.padding(4.dp) else Modifier)
             .background(MinecraftTheme.colors.listItemBackground, shape = if (config.nonPixelUI) RoundedCornerShape(4.dp) else RectangleShape)
-            .then(if (!config.nonPixelUI) Modifier.topAndBottomBorder(
-                topWidth = 2.dp,
-                topColor = MinecraftTheme.colors.listItemHighlight,
-                bottomWidth = 2.dp,
-                bottomColor = MinecraftTheme.colors.listItemShadow
-            ) else Modifier)
+            .then(
+                if (!config.nonPixelUI)
+                    Modifier
+                        .bottomBorder(
+                            bottomWidth = 2.dp,
+                            bottomColor = MinecraftTheme.colors.listItemShadow
+                        )
+                        .rightBorder(
+                            rightWidth = 2.dp,
+                            rightColor = MinecraftTheme.colors.listItemShadow
+                        )
+                        .topBorder(
+                            topWidth = 2.dp,
+                            topColor = MinecraftTheme.colors.listItemHighlight,
+                        )
+                        .leftBorder(
+                            leftWidth = 2.dp,
+                            leftColor = MinecraftTheme.colors.listItemHighlight,
+                        )
+                else Modifier
+            )
             .padding(16.dp)
             .then(modifier)
     ) {

@@ -13,19 +13,47 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/**
- * Adds a border to the top and bottom of the component with independent colors and widths.
- */
-fun Modifier.topAndBottomBorder(
+fun Modifier.leftBorder(
+    leftWidth: Dp = 0.dp,
+    leftColor: Color = Color.Transparent
+): Modifier = this.drawWithContent {
+    drawContent()
+
+    val leftPx = leftWidth.toPx()
+
+    if (leftPx > 0) {
+        drawRect(
+            color = leftColor,
+            topLeft = Offset(0f, 0f),
+            size = Size(leftPx, size.height)
+        )
+    }
+}
+
+fun Modifier.rightBorder(
+    rightWidth: Dp = 0.dp,
+    rightColor: Color = Color.Transparent,
+): Modifier = this.drawWithContent {
+    drawContent()
+
+    val rightPx = rightWidth.toPx()
+
+    if (rightPx > 0) {
+        drawRect(
+            color = rightColor,
+            topLeft = Offset(size.width - rightPx, 0f),
+            size = Size(rightPx, size.height)
+        )
+    }
+}
+
+fun Modifier.topBorder(
     topWidth: Dp = 0.dp,
     topColor: Color = Color.Transparent,
-    bottomWidth: Dp = 0.dp,
-    bottomColor: Color = Color.Transparent
 ): Modifier = this.drawWithContent {
     drawContent()
 
     val topPx = topWidth.toPx()
-    val bottomPx = bottomWidth.toPx()
 
     if (topPx > 0) {
         drawRect(
@@ -34,6 +62,15 @@ fun Modifier.topAndBottomBorder(
             size = Size(size.width, topPx)
         )
     }
+}
+
+fun Modifier.bottomBorder(
+    bottomWidth: Dp = 0.dp,
+    bottomColor: Color = Color.Transparent
+): Modifier = this.drawWithContent {
+    drawContent()
+
+    val bottomPx = bottomWidth.toPx()
 
     if (bottomPx > 0) {
         drawRect(

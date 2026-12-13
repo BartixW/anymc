@@ -36,9 +36,10 @@ import anymc.shared.generated.resources.common_close
 import anymc.shared.generated.resources.ic_chevron_left
 import anymc.shared.generated.resources.ic_close
 import com.bartixw.anymc.managers.ConfigManager
+import com.bartixw.anymc.ui.bottomBorder
 import com.bartixw.anymc.ui.theme.MinecraftColors
 import com.bartixw.anymc.ui.theme.MinecraftTheme
-import com.bartixw.anymc.ui.topAndBottomBorder
+import com.bartixw.anymc.ui.topBorder
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -61,7 +62,7 @@ fun Dialog(
                 .border(4.dp, MinecraftTheme.colors.dialogBorder, shape = if (config.nonPixelUI) RoundedCornerShape(16f) else RectangleShape)
                 .padding(4.dp)
                 .background(MinecraftTheme.colors.dialogBackground, shape = if (config.nonPixelUI) RoundedCornerShape(12f) else RectangleShape)
-                .topAndBottomBorder(
+                .bottomBorder(
                     bottomWidth = 2.dp,
                     bottomColor = MinecraftTheme.colors.dialogBorder
                 )
@@ -71,7 +72,7 @@ fun Dialog(
                     .then(
                         if (config.nonPixelUI)
                             Modifier.padding(8.dp)
-                        else Modifier.topAndBottomBorder(
+                        else Modifier.bottomBorder(
                             bottomWidth = 2.dp,
                             bottomColor = MinecraftTheme.colors.dialogBorder
                         )
@@ -104,7 +105,7 @@ fun Dialog(
                     .then(
                         if (config.nonPixelUI)
                             Modifier.padding(8.dp)
-                        else Modifier.topAndBottomBorder(
+                        else Modifier.topBorder(
                             topWidth = 2.dp,
                             topColor = MinecraftTheme.colors.dialogBorder
                         )

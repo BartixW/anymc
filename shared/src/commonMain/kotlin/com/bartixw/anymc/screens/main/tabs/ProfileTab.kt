@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -43,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
@@ -54,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import anymc.shared.generated.resources.Res
 import anymc.shared.generated.resources.common_back
+import anymc.shared.generated.resources.common_delete
 import anymc.shared.generated.resources.common_no
 import anymc.shared.generated.resources.common_none
 import anymc.shared.generated.resources.common_ok
@@ -70,8 +73,11 @@ import anymc.shared.generated.resources.ic_globe
 import anymc.shared.generated.resources.ic_image_unknown
 import anymc.shared.generated.resources.ic_profile
 import anymc.shared.generated.resources.ic_account_add_v2
+import anymc.shared.generated.resources.ic_profile_checked
+import anymc.shared.generated.resources.ic_chevron_down
 import anymc.shared.generated.resources.ic_skull
 import anymc.shared.generated.resources.ic_sprint
+import anymc.shared.generated.resources.mods_update_available
 import anymc.shared.generated.resources.profile_add_account
 import anymc.shared.generated.resources.profile_change_account
 import anymc.shared.generated.resources.profile_delete_account_confirm
@@ -110,10 +116,16 @@ import com.bartixw.anymc.ui.components.v2.LoadingIndicator
 import com.bartixw.anymc.ui.components.v2.Text
 import com.bartixw.anymc.ui.components.v2.TopAppBar
 import com.bartixw.anymc.screens.v2.dialogs.NewAccountDialog
+import com.bartixw.anymc.ui.components.v2.Checkbox
+import com.bartixw.anymc.ui.components.v2.ListItem
+import com.bartixw.anymc.ui.leftBorder
+import com.bartixw.anymc.ui.rightBorder
 import com.bartixw.anymc.ui.theme.MinecraftTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Button
 import kotlin.time.Duration.Companion.milliseconds
@@ -219,28 +231,53 @@ fun ProfileTab(
                             val isActive = accountListData.activeAccountUuid == account.uuid
 
                             Row(
-                                Modifier.height(64.dp).fillMaxWidth(),
+                                Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                McListItem(
-                                    title = account.username,
-                                    description = when (account) {
-                                        is Account.Microsoft -> if (account.isDemo) "Microsoft (Demo)" else "Microsoft"
-                                        is Account.Offline -> "Offline"
-                                        is Account.ElyBy -> "Ely.by"
-                                    },
-                                    icon = Res.drawable.ic_profile,
-                                    onClick = { AccountManager.setActiveAccount(account.uuid) },
-                                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                                    selected = isActive
-                                )
-
-                                McButton(
-                                    text = null,
-                                    icon = Res.drawable.ic_bin,
-                                    onClick = { deleteAccountDialogUuid = account.uuid },
-                                    modifier = Modifier.fillMaxHeight()
-                                )
+                                ListItem(
+                                    baseModifier = if (isActive) Modifier else Modifier.clickable {
+                                        AccountManager.setActiveAccount(account.uuid)
+                                    }
+                                ) {
+                                    Row(
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(
+                                                resource = if (isActive) Res.drawable.ic_profile_checked else Res.drawable.ic_profile,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(32.dp)
+                                            )
+                                            Spacer(Modifier.size(8.dp))
+                                            Column {
+                                                Text(
+                                                    text = account.username,
+                                                    style = MinecraftTheme.typographyPixel
+                                                )
+                                                Text(
+                                                    text = when (account) {
+                                                        is Account.Microsoft -> if (account.isDemo) "Microsoft (Demo)" else "Microsoft"
+                                                        is Account.Offline -> "Offline"
+                                                        is Account.ElyBy -> "Ely.by"
+                                                    },
+                                                    style = TextStyle(color = MinecraftTheme.colors.textSecondary)
+                                                )
+                                            }
+                                        }
+                                        Icon(
+                                            resource = Res.drawable.ic_bin,
+                                            contentDescription = stringResource(Res.string.common_delete),
+                                            modifier = Modifier
+                                                .size(32.dp)
+                                                .clickable {
+                                                    AccountManager.setActiveAccount(account.uuid)
+                                                }
+                                                .padding(4.dp)
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -314,13 +351,13 @@ fun ProfileTab(
                         .width(IntrinsicSize.Max)
                         .padding(bottom = 24.dp)
                 ) {
+                    //Button(
+                    //    content = { Text("Zmień skina") },
+                    //    modifier = Modifier.fillMaxWidth(),
+                    //    onClick = {}
+                    //)
                     Button(
-                        content = { Text("Zmień skina") },
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = {}
-                    )
-                    Button(
-                        content = { Text("Zmień konto") },
+                        content = { Text(stringResource(Res.string.profile_change_account)) },
                         modifier = Modifier.fillMaxWidth(),
                         onClick = {
                             isAccountListMenuVisible = true
@@ -345,91 +382,71 @@ fun ProfileTab(
                     } else {
                         Column {
                             Row(
-                                modifier = Modifier.fillMaxWidth()
-                                    .border(1.dp, MinecraftTheme.colors.controlBorder),
+                                modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                McListItem(
-                                    title = stringResource(Res.string.profile_stats_total_playtime),
-                                    icon = Res.drawable.ic_clock,
-                                    modifier = Modifier.weight(1f).height(96.dp),
-                                    description = formatPlayTime(stats.totalPlayTimeSeconds),
-                                    bigDescriptionMode = true
+                                StatItem(
+                                    name = stringResource(Res.string.profile_stats_total_playtime),
+                                    value = formatPlayTime(stats.totalPlayTimeSeconds),
+                                    icon = Res.drawable.ic_clock
                                 )
-                                McListItem(
-                                    title = stringResource(Res.string.profile_stats_longest_world),
-                                    icon = Res.drawable.ic_globe,
-                                    modifier = Modifier.weight(1f).height(96.dp),
-                                    description = stats.longestPlayedWorldName.let {
+                                StatItem(
+                                    name = stringResource(Res.string.profile_stats_longest_world),
+                                    value = stats.longestPlayedWorldName.let {
                                         if (it == "Brak") stringResource(
                                             Res.string.common_none
                                         ) else it
                                     },
-                                    bigDescriptionMode = true
+                                    icon = Res.drawable.ic_globe
                                 )
                             }
                             Row(
-                                modifier = Modifier.fillMaxWidth()
-                                    .border(1.dp, MinecraftTheme.colors.controlBorder),
+                                modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                McListItem(
-                                    title = stringResource(Res.string.profile_stats_most_collected),
-                                    icon = Res.drawable.ic_bricks,
-                                    modifier = Modifier.weight(1f).height(96.dp),
-                                    description = stats.mostCollectedBlockName.let {
+                                StatItem(
+                                    name = stringResource(Res.string.profile_stats_most_collected),
+                                    value = stats.mostCollectedBlockName.let {
                                         if (it == "Brak") stringResource(
                                             Res.string.common_none
                                         ) else it
                                     },
-                                    bigDescriptionMode = true
+                                    icon = Res.drawable.ic_bricks
                                 )
-                                McListItem(
-                                    title = stringResource(Res.string.profile_stats_total_deaths),
-                                    icon = Res.drawable.ic_skull,
-                                    modifier = Modifier.weight(1f).height(96.dp),
-                                    description = stats.totalDeaths.toString(),
-                                    bigDescriptionMode = true
+                                StatItem(
+                                    name = stringResource(Res.string.profile_stats_total_deaths),
+                                    value = stats.totalDeaths.toString(),
+                                    icon = Res.drawable.ic_skull
                                 )
                             }
                             Row(
-                                modifier = Modifier.fillMaxWidth()
-                                    .border(1.dp, MinecraftTheme.colors.controlBorder),
+                                modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                McListItem(
-                                    title = stringResource(Res.string.profile_stats_total_distance),
-                                    icon = Res.drawable.ic_boots,
-                                    modifier = Modifier.weight(1f).height(96.dp),
-                                    description = stats.totalDistanceBlocks.toString(),
-                                    bigDescriptionMode = true
+                                StatItem(
+                                    name = stringResource(Res.string.profile_stats_total_distance),
+                                    value = stats.totalDistanceBlocks.toString(),
+                                    icon = Res.drawable.ic_boots
                                 )
-                                McListItem(
-                                    title = stringResource(Res.string.profile_stats_total_sessions),
-                                    icon = Res.drawable.ic_door_in_out,
-                                    modifier = Modifier.weight(1f).height(96.dp),
-                                    description = stats.totalSessions.toString(),
-                                    bigDescriptionMode = true
+                                StatItem(
+                                    name = stringResource(Res.string.profile_stats_total_sessions),
+                                    value = stats.totalSessions.toString(),
+                                    icon = Res.drawable.ic_door_in_out
                                 )
                             }
                             Row(
-                                modifier = Modifier.fillMaxWidth()
-                                    .border(1.dp, MinecraftTheme.colors.controlBorder),
+                                modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                McListItem(
-                                    title = stringResource(Res.string.profile_stats_crouch_distance),
-                                    icon = Res.drawable.ic_image_unknown,
-                                    modifier = Modifier.weight(1f).height(96.dp),
-                                    description = stats.crouchDistanceBlocks.toString(),
-                                    bigDescriptionMode = true
+                                StatItem(
+                                    name = stringResource(Res.string.profile_stats_crouch_distance),
+                                    value = stats.crouchDistanceBlocks.toString(),
+                                    icon = Res.drawable.ic_chevron_down
                                 )
-                                McListItem(
-                                    title = stringResource(Res.string.profile_stats_sprint_distance),
-                                    icon = Res.drawable.ic_sprint,
-                                    modifier = Modifier.weight(1f).height(96.dp),
-                                    description = stats.sprintDistanceBlocks.toString(),
-                                    bigDescriptionMode = true
+                                StatItem(
+                                    name = stringResource(Res.string.profile_stats_sprint_distance),
+                                    value = stats.sprintDistanceBlocks.toString(),
+                                    icon = Res.drawable.ic_sprint
                                 )
                             }
                         }
@@ -457,5 +474,40 @@ private fun formatPlayTime(seconds: Long): String {
         hours > 0 -> stringResource(Res.string.profile_stats_time_format_h, hours)
         minutes > 0 -> stringResource(Res.string.profile_stats_time_format_m, minutes)
         else -> stringResource(Res.string.profile_stats_time_format_s, seconds)
+    }
+}
+
+@Composable
+private fun RowScope.StatItem(
+    name: String,
+    value: String,
+    icon: DrawableResource,
+) {
+    ListItem(
+        modifier = Modifier
+            .weight(1f)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                resource = icon,
+                contentDescription = null,
+                modifier = Modifier.size(32.dp)
+            )
+            Spacer(Modifier.width(16.dp))
+            Column (Modifier.weight(1f)) {
+                Text(
+                    text = name
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = value,
+                    style = MinecraftTheme.typographyPixel.copy(
+                        fontSize = 24.sp
+                    )
+                )
+            }
+        }
     }
 }
