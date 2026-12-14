@@ -119,6 +119,9 @@ import com.bartixw.anymc.screens.versions.create.ChooseVersionRoute
 import com.bartixw.anymc.screens.versions.create.VersionsCreateChooseTypeScreen
 import com.bartixw.anymc.screens.versions.create.VersionsCreateChooseVersionScreen
 import com.bartixw.anymc.managers.TextureManager
+import com.bartixw.anymc.screens.v2.debug.DebugIcons
+import com.bartixw.anymc.screens.v2.debug.DebugLocalization
+import com.bartixw.anymc.screens.v2.debug.DebugMainScreen
 import com.bartixw.anymc.screens.welcome.DownloadTexturesScreen
 import com.bartixw.anymc.screens.welcome.EulaScreen
 import com.bartixw.anymc.screens.welcome.WelcomeActionsScreenV2
@@ -499,14 +502,23 @@ fun AppNavigation(startDestination: String) {
             composable(route = "servers/list") {
                 ServersListScreen(navController)
             }
-            composable(route = "test") {
+            composable(route = "debug/component_test") {
                 ComponentTestScreen(navController)
             }
-            composable(route = "debug/simulation") {
+            composable(route = "debug/state_simulation") {
                 SimulationScreen(navController)
             }
             composable(route = "link/setup/download") {
                 LinkSetupDownloadStep(navController)
+            }
+            composable(route = "debug") {
+                DebugMainScreen(navController)
+            }
+            composable(route = "debug/localization") {
+                DebugLocalization(navController)
+            }
+            composable(route = "debug/icons") {
+                DebugIcons(navController)
             }
         }
     }

@@ -6,6 +6,7 @@
 package com.bartixw.anymc.screens.settings.v2.sections
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -62,6 +63,7 @@ fun AboutSectionV2(navController: NavController) {
     var showUninstallDialog by remember { mutableStateOf(false) }
     var lastManualCheckTime by remember { mutableStateOf(0L) }
     var rateLimitHit by remember { mutableStateOf(false) }
+    var buttonClickAmount by remember { mutableStateOf(0) }
 
     LazyColumn {
         item {
@@ -72,7 +74,15 @@ fun AboutSectionV2(navController: NavController) {
                         bitmap = imageBitmap,
                         contentDescription = null,
                         filterQuality = FilterQuality.None,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clickable {
+                                if (buttonClickAmount <= 7) {
+                                    buttonClickAmount++
+                                } else {
+                                    navController.navigate("debug")
+                                }
+                            }
                     )
                 },
                 description = stringResource(Res.string.settings_about_launcher_desc, ANYMC_VERSION)
