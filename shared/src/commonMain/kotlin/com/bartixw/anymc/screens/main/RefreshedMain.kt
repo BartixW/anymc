@@ -450,14 +450,14 @@ fun RefreshedMainScreen(navController: NavController) {
                         onClick = { currentSection = MainSection.SHADERS },
                         selected = currentSection == MainSection.SHADERS
                     )
-                    SidebarItem(
-                        icon = { Icon(Res.drawable.ic_package, contentDescription = null) },
-                        title = { Text(stringResource(Res.string.versions_page_resourcepacks)) },
-                        description = {},
-                        onClick = { currentSection = MainSection.RESOURCE_PACKS },
-                        selected = currentSection == MainSection.RESOURCE_PACKS
-                    )
                 }
+                SidebarItem(
+                    icon = { Icon(Res.drawable.ic_package, contentDescription = null) },
+                    title = { Text(stringResource(Res.string.versions_page_resourcepacks)) },
+                    description = {},
+                    onClick = { currentSection = MainSection.RESOURCE_PACKS },
+                    selected = currentSection == MainSection.RESOURCE_PACKS
+                )
                 SidebarItem(
                     icon = { Icon(Res.drawable.ic_image, contentDescription = null) },
                     title = { Text(stringResource(Res.string.main_sidebar_screenshots)) },
