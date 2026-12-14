@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import anymc.shared.generated.resources.*
+import com.bartixw.anymc.ANYMC_VERSION
 import com.bartixw.anymc.core.system.SystemRegistryManager
 import com.bartixw.anymc.core.updater.UpdateExecutor
 import com.bartixw.anymc.core.updater.UpdateInfo
@@ -74,13 +75,13 @@ fun AboutSectionV2(navController: NavController) {
                         modifier = Modifier.size(32.dp)
                     )
                 },
-                description = stringResource(Res.string.settings_about_launcher_desc)
+                description = stringResource(Res.string.settings_about_launcher_desc, ANYMC_VERSION)
             )
         }
         item {
             SettingsItemV2(
                 title = stringResource(Res.string.settings_about_check_updates),
-                description = if (isChecking) "Checking for updates..." else "Click to check for updates",
+                description = if (isChecking) stringResource(Res.string.updater_checking) else stringResource(Res.string.updater_click_to_check),
                 onClick = {
                     val now = System.currentTimeMillis()
                     if (now - lastManualCheckTime < 600_000L) {
@@ -98,7 +99,7 @@ fun AboutSectionV2(navController: NavController) {
                                         json(Json { ignoreUnknownKeys = true })
                                     }
                                 }
-                                val manager = UpdateManager(client, currentVersion = "1.0.0", apiHost = config.updateApiHost)
+                                val manager = UpdateManager(client, currentVersion = ANYMC_VERSION, apiHost = config.updateApiHost)
                                 val info = manager.checkForUpdate()
                                 if (info != null) {
                                     updateInfo = info
@@ -221,43 +222,43 @@ fun AboutSectionV2(navController: NavController) {
     if (rateLimitHit) {
         Dialog(
             onDismissRequest = { rateLimitHit = false },
-            title = { Text("Rate Limit Protection") },
+            title = { Text(stringResource(Res.string.updater_rate_limit_title)) },
             buttons = {
                 Button(
-                    content = { Text("OK") },
+                    content = { Text(stringResource(Res.string.common_ok)) },
                     onClick = { rateLimitHit = false },
                     type = ButtonType.Primary
                 )
             }
         ) {
-            Text("Please wait a few minutes before checking for updates again to avoid being rate-limited by GitHub API.")
+            Text(stringResource(Res.string.updater_rate_limit_desc))
         }
     }
 
     if (noUpdateFound) {
         Dialog(
             onDismissRequest = { noUpdateFound = false },
-            title = { Text("No updates found") },
+            title = { Text(stringResource(Res.string.updater_no_found_title)) },
             buttons = {
                 Button(
-                    content = { Text("OK") },
+                    content = { Text(stringResource(Res.string.common_ok)) },
                     onClick = { noUpdateFound = false },
                     type = ButtonType.Primary
                 )
             }
         ) {
-            Text("You are using the latest version of AnyMC Launcher.")
+            Text(stringResource(Res.string.updater_no_found_desc))
         }
     }
 
     updateInfo?.let { info ->
         Dialog(
             onDismissRequest = { if (!isDownloading) updateInfo = null },
-            title = { Text("Update Available: ${info.latestVersion}") },
+            title = { Text(stringResource(Res.string.updater_title, info.latestVersion)) },
             buttons = {
                 if (!isDownloading && !updateCompleted) {
                     Button(
-                        content = { Text("Download & Update") },
+                        content = { Text(stringResource(Res.string.updater_download_and_update)) },
                         onClick = {
                             coroutineScope.launch {
                                 isDownloading = true
@@ -286,7 +287,7 @@ fun AboutSectionV2(navController: NavController) {
                 }
                 if (updateCompleted) {
                     Button(
-                        content = { Text("Restart & Apply Update") },
+                        content = { Text(stringResource(Res.string.updater_restart_and_apply)) },
                         onClick = {
                             preparedExtractedDir?.let {
                                 UpdateExecutor().applyUpdateAndRestart(it)
@@ -296,7 +297,7 @@ fun AboutSectionV2(navController: NavController) {
                     )
                 }
                 Button(
-                    content = { Text(if (updateCompleted) "Close" else "Cancel") },
+                    content = { Text(stringResource(if (updateCompleted) Res.string.common_close else Res.string.common_cancel)) },
                     onClick = {
                         if (updateCompleted) {
                             exitProcess(0)
@@ -309,16 +310,16 @@ fun AboutSectionV2(navController: NavController) {
             }
         ) {
             Column {
-                Text("A new version (${info.latestVersion}) is available!")
+                Text(stringResource(Res.string.updater_message, info.latestVersion))
                 Spacer(Modifier.size(8.dp))
                 if (isDownloading) {
-                    Text("Downloading update... ${(downloadProgress * 100).toInt()}%")
+                    Text(stringResource(Res.string.updater_downloading, (downloadProgress * 100).toInt()))
                 } else if (updateCompleted) {
-                    Text("Update installed successfully! Please restart the app.")
+                    Text(stringResource(Res.string.updater_installed_success))
                 } else {
                     info.releaseNotes?.let {
                         Spacer(Modifier.size(8.dp))
-                        Text("Release Notes:")
+                        Text(stringResource(Res.string.updater_release_notes))
                         Text(it)
                     }
                 }

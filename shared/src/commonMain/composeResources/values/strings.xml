@@ -79,7 +79,7 @@
     <string name="settings_section_servers_desc">Connect AnyMC Servers instances with the launcher\n\nSome settings can also be used for playing together over internet</string>
 
     <!-- About Section -->
-    <string name="settings_about_launcher_desc">AnyMC Launcher - Version 1.0.0\nCreated by BartixW</string>
+    <string name="settings_about_launcher_desc">AnyMC Launcher - Version %1$s\nCreated by BartixW</string>
     <string name="settings_about_check_updates">Check for updates</string>
     <string name="settings_about_licenses">Open-source licenses</string>
     <string name="settings_about_credits">Attributions</string>
@@ -494,4 +494,20 @@
     <string name="eula_exit_button">EXIT APPLICATION</string>
     <string name="eula_read_web_button">READ OFFICIAL MINECRAFT EULA</string>
     <string name="texture_download_message">Downloading official Minecraft textures\nfrom Mojang servers...</string>
+
+    <!-- Updater -->
+    <string name="updater_title">Update Available: %1$s</string>
+    <string name="updater_message">A new version (%1$s) is available!</string>
+    <string name="updater_download_and_update">Download &amp; Update</string>
+    <string name="updater_restart_and_apply">Restart &amp; Apply Update</string>
+    <string name="updater_downloading">Downloading update... %1$d%%</string>
+    <string name="updater_installed_success">Update installed successfully! Please restart the app.</string>
+    <string name="updater_release_notes">Release Notes:</string>
+    <string name="updater_checking">Checking for updates...</string>
+    <string name="updater_checking_desc">Please wait while we check for available updates.</string>
+    <string name="updater_click_to_check">Click to check for updates</string>
+    <string name="updater_no_found_title">No updates found</string>
+    <string name="updater_no_found_desc">You are using the latest version of AnyMC Launcher.</string>
+    <string name="updater_rate_limit_title">Rate Limit Protection</string>
+    <string name="updater_rate_limit_desc">Please wait a few minutes before checking for updates again to avoid being rate-limited by GitHub API.</string>
 </resources>

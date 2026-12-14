@@ -33,6 +33,7 @@ import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.system.exitProcess
+import com.bartixw.anymc.ANYMC_VERSION
 
 @Composable
 fun AboutSection(navController: NavController) {
@@ -49,7 +50,7 @@ fun AboutSection(navController: NavController) {
     McListItem(
         title = stringResource(Res.string.settings_section_about_title),
         iconBitmap = imageBitmap,
-        description = stringResource(Res.string.settings_about_launcher_desc),
+        description = stringResource(Res.string.settings_about_launcher_desc, ANYMC_VERSION),
         modifier = Modifier.heightIn(64.dp).fillMaxWidth(),
     )
     McListItem(
@@ -132,36 +133,36 @@ fun AboutSection(navController: NavController) {
     if (isChecking) {
         McDialog(
             onDismissRequest = {},
-            title = "Checking for updates...",
+            title = stringResource(Res.string.updater_checking),
             buttons = {}
         ) {
-            McText("Please wait while we check for available updates.")
+            McText(stringResource(Res.string.updater_checking_desc))
         }
     }
 
     if (noUpdateFound) {
         McDialog(
             onDismissRequest = { noUpdateFound = false },
-            title = "No updates found",
+            title = stringResource(Res.string.updater_no_found_title),
             buttons = {
                 McButton(
-                    text = "OK",
+                    text = stringResource(Res.string.common_ok),
                     onClick = { noUpdateFound = false }
                 )
             }
         ) {
-            McText("You are using the latest version of AnyMC Launcher.")
+            McText(stringResource(Res.string.updater_no_found_desc))
         }
     }
 
     updateInfo?.let { info ->
         McDialog(
             onDismissRequest = { if (!isDownloading) updateInfo = null },
-            title = "Update Available: ${info.latestVersion}",
+            title = stringResource(Res.string.updater_title, info.latestVersion),
             buttons = {
                 if (!isDownloading && !updateCompleted) {
                     McButton(
-                        text = "Download & Update",
+                        text = stringResource(Res.string.updater_download_and_update),
                         onClick = {
                             coroutineScope.launch {
                                 isDownloading = true
@@ -183,14 +184,14 @@ fun AboutSection(navController: NavController) {
                 }
                 if (updateCompleted) {
                     McButton(
-                        text = "Restart Now",
+                        text = stringResource(Res.string.updater_restart_and_apply),
                         onClick = {
                             exitProcess(0)
                         }
                     )
                 }
                 McButton(
-                    text = if (updateCompleted) "Close" else "Cancel",
+                    text = stringResource(if (updateCompleted) Res.string.common_close else Res.string.common_cancel),
                     onClick = {
                         if (updateCompleted) {
                             exitProcess(0)
@@ -202,16 +203,16 @@ fun AboutSection(navController: NavController) {
             }
         ) {
             Column {
-                McText("A new version (${info.latestVersion}) is available!")
+                McText(stringResource(Res.string.updater_message, info.latestVersion))
                 Spacer(Modifier.size(8.dp))
                 if (isDownloading) {
-                    McText("Downloading update... ${(downloadProgress * 100).toInt()}%")
+                    McText(stringResource(Res.string.updater_downloading, (downloadProgress * 100).toInt()))
                 } else if (updateCompleted) {
-                    McText("Update installed successfully! Please restart the app.")
+                    McText(stringResource(Res.string.updater_installed_success))
                 } else {
                     info.releaseNotes?.let {
                         Spacer(Modifier.size(8.dp))
-                        McText("Release Notes:")
+                        McText(stringResource(Res.string.updater_release_notes))
                         McText(it)
                     }
                 }

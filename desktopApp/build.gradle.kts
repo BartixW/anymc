@@ -5,6 +5,8 @@ import org.gradle.api.tasks.bundling.Zip
 import org.gradle.api.tasks.bundling.Tar
 import org.gradle.api.tasks.bundling.Compression
 
+val anymcVersion = "1.0.0"
+
 plugins {
     alias(libs.plugins.kotlinJvm)
     alias(libs.plugins.composeMultiplatform)
@@ -47,7 +49,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Msi)
             packageName = "AnyMC Launcher"
-            packageVersion = "0.1.0"
+            packageVersion = anymcVersion
 
             vendor = "BartixW"
 

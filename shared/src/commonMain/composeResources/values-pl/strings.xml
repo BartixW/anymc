@@ -79,7 +79,7 @@
     <string name="settings_section_servers_desc">Połącz instancje AnyMC Servers z launcherem.\n\nNiektóre ustawienia mogą być użyte do grania razem przez internet</string>
 
     <!-- About Section -->
-    <string name="settings_about_launcher_desc">AnyMC Launcher — Wersja 1.0.0\nStworzone przez BartixW</string>
+    <string name="settings_about_launcher_desc">AnyMC Launcher — Wersja %1$s\nStworzone przez BartixW</string>
     <string name="settings_about_check_updates">Sprawdź aktualizacje</string>
     <string name="settings_about_licenses">Licencje open-source</string>
     <string name="settings_about_credits">Atrybucje</string>
@@ -486,4 +486,20 @@
     <string name="eula_exit_button">ZAMKNIJ APLIKACJĘ</string>
     <string name="eula_read_web_button">PRZECZYTAJ OFICJALNE EULA MINECRAFT</string>
     <string name="texture_download_message">Pobieranie oficjalnych tekstur Minecrafta\nz serwerów Mojang...</string>
+
+    <!-- Updater -->
+    <string name="updater_title">Dostępna aktualizacja: %1$s</string>
+    <string name="updater_message">Dostępna jest nowa wersja (%1$s)!</string>
+    <string name="updater_download_and_update">Pobierz i zaktualizuj</string>
+    <string name="updater_restart_and_apply">Uruchom ponownie i zaktualizuj</string>
+    <string name="updater_downloading">Pobieranie aktualizacji... %1$d%%</string>
+    <string name="updater_installed_success">Aktualizacja zainstalowana pomyślnie! Uruchom ponownie aplikację.</string>
+    <string name="updater_release_notes">Informacje o wydaniu:</string>
+    <string name="updater_checking">Sprawdzanie aktualizacji...</string>
+    <string name="updater_checking_desc">Proszę czekać, sprawdzamy dostępne aktualizacje.</string>
+    <string name="updater_click_to_check">Kliknij, aby sprawdzić aktualizacje</string>
+    <string name="updater_no_found_title">Brak aktualizacji</string>
+    <string name="updater_no_found_desc">Używasz najnowszej wersji AnyMC Launcher.</string>
+    <string name="updater_rate_limit_title">Ochrona przed limitem żądań</string>
+    <string name="updater_rate_limit_desc">Odczekaj kilka minut przed ponownym sprawdzeniem aktualizacji, aby uniknąć ograniczenia liczby żądań przez API GitHub.</string>
 </resources>

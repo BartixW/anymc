@@ -52,6 +52,7 @@ import anymc.shared.generated.resources.ic_close
 import anymc.shared.generated.resources.ic_maximize
 import anymc.shared.generated.resources.ic_minimize
 import anymc.shared.generated.resources.ic_restore
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.FocusDirection
@@ -67,6 +68,15 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.text.style.BaselineShift
 import anymc.shared.generated.resources.app_icon
+import anymc.shared.generated.resources.common_cancel
+import anymc.shared.generated.resources.common_close
+import anymc.shared.generated.resources.updater_download_and_update
+import anymc.shared.generated.resources.updater_downloading
+import anymc.shared.generated.resources.updater_installed_success
+import anymc.shared.generated.resources.updater_message
+import anymc.shared.generated.resources.updater_release_notes
+import anymc.shared.generated.resources.updater_restart_and_apply
+import anymc.shared.generated.resources.updater_title
 import com.bartixw.anymc.core.updater.UpdateExecutor
 import com.bartixw.anymc.core.updater.UpdateInfo
 import com.bartixw.anymc.core.updater.UpdateManager
@@ -224,7 +234,7 @@ fun App(
                             json(Json { ignoreUnknownKeys = true })
                         }
                     }
-                    val manager = UpdateManager(client, currentVersion = "1.0.0", apiHost = config.updateApiHost)
+                    val manager = UpdateManager(client, currentVersion = ANYMC_VERSION, apiHost = config.updateApiHost)
                     val info = manager.checkForUpdate()
                     if (info != null) {
                         startupUpdateInfo = info
@@ -240,11 +250,11 @@ fun App(
         startupUpdateInfo?.let { info ->
             Dialog(
                 onDismissRequest = { if (!isDownloadingStartup) startupUpdateInfo = null },
-                title = { Text("Update Available: ${info.latestVersion}") },
+                title = { Text(stringResource(Res.string.updater_title, info.latestVersion)) },
                 buttons = {
                     if (!isDownloadingStartup && !updateCompletedStartup) {
                         Button(
-                            content = { Text("Download & Update") },
+                            content = { Text(stringResource(Res.string.updater_download_and_update)) },
                             onClick = {
                                 coroutineScope.launch {
                                     isDownloadingStartup = true
@@ -273,7 +283,7 @@ fun App(
                     }
                     if (updateCompletedStartup) {
                         Button(
-                            content = { Text("Restart & Apply Update") },
+                            content = { Text(stringResource(Res.string.updater_restart_and_apply)) },
                             onClick = {
                                 preparedExtractedDirStartup?.let {
                                     UpdateExecutor().applyUpdateAndRestart(it)
@@ -283,7 +293,7 @@ fun App(
                         )
                     }
                     Button(
-                        content = { Text(if (updateCompletedStartup) "Close" else "Cancel") },
+                        content = { Text(stringResource(if (updateCompletedStartup) Res.string.common_close else Res.string.common_cancel)) },
                         onClick = {
                             if (updateCompletedStartup) {
                                 exitProcess(0)
@@ -296,16 +306,16 @@ fun App(
                 }
             ) {
                 Column {
-                    Text("A new version (${info.latestVersion}) is available!")
+                    Text(stringResource(Res.string.updater_message, info.latestVersion))
                     Spacer(Modifier.size(8.dp))
                     if (isDownloadingStartup) {
-                        Text("Downloading update... ${(downloadProgressStartup * 100).toInt()}%")
+                        Text(stringResource(Res.string.updater_downloading, (downloadProgressStartup * 100).toInt()))
                     } else if (updateCompletedStartup) {
-                        Text("Update installed successfully! Please restart the app.")
+                        Text(stringResource(Res.string.updater_installed_success))
                     } else {
                         info.releaseNotes?.let {
                             Spacer(Modifier.size(8.dp))
-                            Text("Release Notes:")
+                            Text(stringResource(Res.string.updater_release_notes))
                             Text(it)
                         }
                     }
