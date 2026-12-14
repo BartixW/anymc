@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import anymc.shared.generated.resources.*
-import com.bartixw.anymc.ui.components.*
+import com.bartixw.anymc.ui.components.v2.*
 import com.bartixw.anymc.ui.theme.MinecraftTheme
 import com.viaversion.nbt.tag.*
 import kotlinx.serialization.Serializable
@@ -35,24 +35,24 @@ fun NbtEditorScreen(navController: NavController, installationId: String) {
     var editValue by remember { mutableStateOf("") }
 
     if (editingNode != null && editingFileItem != null) {
-        McDialog(
-            title = stringResource(Res.string.nbt_edit_value, editingNode!!.name),
+        Dialog(
+            title = { Text(stringResource(Res.string.nbt_edit_value, editingNode!!.name)) },
             onDismissRequest = { 
                 editingNode = null
                 editingFileItem = null
             },
             buttons = {
-                McButton(
-                    text = stringResource(Res.string.nbt_save),
+                Button(
+                    content = { Text(stringResource(Res.string.nbt_save)) },
+                    type = ButtonType.Primary,
                     onClick = {
                         viewModel.updateTagValue(editingFileItem!!, editingNode!!, editValue)
                         editingNode = null
                         editingFileItem = null
                     }
                 )
-                Spacer(Modifier.width(8.dp))
-                McButton(
-                    text = stringResource(Res.string.nbt_cancel),
+                Button(
+                    content = { Text(stringResource(Res.string.nbt_cancel)) },
                     onClick = { 
                         editingNode = null
                         editingFileItem = null
@@ -60,7 +60,7 @@ fun NbtEditorScreen(navController: NavController, installationId: String) {
                 )
             }
         ) {
-            McTextField(
+            Input(
                 value = editValue,
                 onValueChange = { editValue = it },
                 modifier = Modifier.fillMaxWidth()
@@ -69,21 +69,21 @@ fun NbtEditorScreen(navController: NavController, installationId: String) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        McTopAppBar(
+        TopAppBar(
             navController = navController,
-            title = stringResource(Res.string.nbt_title),
-            actions = emptyList()
+            title = { Text(stringResource(Res.string.nbt_title)) },
+            actions = {}
         )
         
         when (val state = viewModel.uiState) {
             is NbtEditorViewModel.UiState.Loading -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    McLoadingIndicator()
+                    LoadingIndicator()
                 }
             }
             is NbtEditorViewModel.UiState.Error -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    McText(state.message)
+                    Text(state.message)
                 }
             }
             is NbtEditorViewModel.UiState.Loaded -> {
@@ -110,11 +110,20 @@ private fun renderFileTree(
         when (node) {
             is NbtEditorViewModel.NbtFolderItem -> {
                 scope.item(key = "folder_${node.name}_$depth") {
-                    McListItem(
-                        title = node.name,
-                        icon = Res.drawable.ic_directory,
-                        onClick = { viewModel.toggleFolder(node) },
-                        modifier = Modifier.padding(start = (depth * 16).dp)
+                    ListItem(
+                        modifier = Modifier.fillMaxWidth(),
+                        baseModifier = Modifier.padding(start = (depth * 16).dp).clickable { viewModel.toggleFolder(node) },
+                        content = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    resource = Res.drawable.ic_directory,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(node.name)
+                            }
+                        }
                     )
                 }
                 if (node.isExpanded) {
@@ -123,14 +132,27 @@ private fun renderFileTree(
             }
             is NbtEditorViewModel.NbtFileItem -> {
                 scope.item(key = node.file.absolutePath) {
-                    McListItem(
-                        title = node.name,
-                        icon = Res.drawable.ic_dev,
-                        onClick = { viewModel.toggleFile(node) },
-                        modifier = Modifier.padding(start = (depth * 16).dp),
-                        trailingContent = {
-                            if (node.isLoading) {
-                                McLoadingIndicator(modifier = Modifier.size(20.dp))
+                    ListItem(
+                        modifier = Modifier.fillMaxWidth(),
+                        baseModifier = Modifier.padding(start = (depth * 16).dp).clickable { viewModel.toggleFile(node) },
+                        content = {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        resource = Res.drawable.ic_dev,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(node.name)
+                                }
+                                if (node.isLoading) {
+                                    LoadingIndicator(modifier = Modifier.size(20.dp))
+                                }
                             }
                         }
                     )
@@ -138,11 +160,16 @@ private fun renderFileTree(
                 if (node.isExpanded) {
                     if (node.error != null) {
                         scope.item(key = "${node.file.absolutePath}_error") {
-                            McText(
-                                text = node.error!!,
-                                style = TextStyle(color = MinecraftTheme.colors.primary, fontSize = 12.sp),
-                                modifier = Modifier.padding(start = (depth * 16 + 32).dp, top = 8.dp, bottom = 8.dp)
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(start = (depth * 16 + 32).dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = node.error!!,
+                                    style = TextStyle(color = MinecraftTheme.colors.primary, fontSize = 12.sp),
+                                    modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+                                )
+                            }
                         }
                     } else if (node.rootNode != null) {
                         renderNbtNode(scope, node, node.rootNode!!, depth + 1, viewModel, onEdit)
@@ -162,44 +189,41 @@ private fun renderNbtNode(
     onEdit: (NbtEditorViewModel.NbtFileItem, NbtEditorViewModel.NbtNode) -> Unit
 ) {
     scope.item(key = "${fileItem.file.absolutePath}_${node.parentTag.hashCode()}_${node.name}") {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = (depth * 16).dp)
-                .clickable {
-                    if (node.children.isNotEmpty()) {
-                        viewModel.toggleNode(fileItem, node)
-                    } else if (node.tag !is CompoundTag && node.tag !is ListTag<*>) {
-                        onEdit(fileItem, node)
-                    }
+        ListItem(
+            modifier = Modifier.fillMaxWidth(),
+            baseModifier = Modifier.padding(start = (depth * 16).dp).clickable {
+                if (node.children.isNotEmpty()) {
+                    viewModel.toggleNode(fileItem, node)
+                } else if (node.tag !is CompoundTag && node.tag !is ListTag<*>) {
+                    onEdit(fileItem, node)
                 }
-                .padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val icon = when (node.tag) {
-                is CompoundTag -> Res.drawable.ic_directory
-                is ListTag<*> -> Res.drawable.ic_package
-                else -> Res.drawable.ic_dev
+            },
+            content = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val icon = when (node.tag) {
+                        is CompoundTag -> Res.drawable.ic_directory
+                        is ListTag<*> -> Res.drawable.ic_package
+                        else -> Res.drawable.ic_dev
+                    }
+                    Icon(
+                        resource = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(text = "${node.name}: ")
+                    Text(
+                        text = if (node.tag is CompoundTag || node.tag is ListTag<*>) "(${node.children.size})" else node.tag.value.toString(),
+                        style = TextStyle(
+                            color = MinecraftTheme.colors.textSecondary
+                        )
+                    )
+                }
             }
-            McIcon(
-                resource = icon,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = MinecraftTheme.colors.textPrimary
-            )
-            Spacer(Modifier.width(8.dp))
-            McText(
-                text = "${node.name}: ",
-                style = TextStyle(fontSize = 14.sp)
-            )
-            McText(
-                text = if (node.tag is CompoundTag || node.tag is ListTag<*>) "(${node.children.size})" else node.tag.value.toString(),
-                style = TextStyle(
-                    fontSize = 14.sp,
-                    color = MinecraftTheme.colors.textSecondary
-                )
-            )
-        }
+        )
     }
     if (node.isExpanded) {
         node.children.forEach { child ->
