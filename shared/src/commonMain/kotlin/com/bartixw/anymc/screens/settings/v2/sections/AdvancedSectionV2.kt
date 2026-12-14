@@ -161,41 +161,5 @@ fun AdvancedSectionV2() {
                 }
             )
         }
-        item {
-            SettingsItemV2(
-                title = stringResource(Res.string.settings_adv_refreshed_ui_title),
-                description = stringResource(Res.string.settings_adv_refreshed_ui_desc),
-                trailingContent = {
-                    Checkbox(
-                        checked = config.refreshedUI,
-                        onCheckedChange = { checked ->
-                            ConfigManager.update {
-                                it.copy(
-                                    refreshedUI = checked
-                                )
-                            }
-                        }
-                    )
-                }
-            )
-        }
-        item {
-            SettingsItemV2(
-                title = "Disable pixel styled UI (beta)",
-                description = "Disables pixel styled UI",
-                trailingContent = {
-                    Checkbox(
-                        checked = config.nonPixelUI,
-                        onCheckedChange = { checked ->
-                            ConfigManager.update {
-                                it.copy(
-                                    nonPixelUI = checked
-                                )
-                            }
-                        }
-                    )
-                }
-            )
-        }
     }
 }
