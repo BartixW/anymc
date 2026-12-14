@@ -93,8 +93,10 @@ fun ScreenshotsTab(
     val bitmapCache = remember { mutableMapOf<String, ImageBitmap>() }
     var selectedScreenshot by remember { mutableStateOf<File?>(null) }
 
-    LaunchedEffect(Unit) {
-        viewModel.loadScreenshots(viewModel.selectedInstallationId!!)
+    LaunchedEffect(viewModel.selectedInstallationId) {
+        viewModel.selectedInstallationId?.let {
+            viewModel.loadScreenshots(it)
+        }
     }
 
     if (selectedScreenshot != null) {

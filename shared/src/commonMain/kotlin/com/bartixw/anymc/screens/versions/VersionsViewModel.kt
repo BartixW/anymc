@@ -201,6 +201,7 @@ class VersionsViewModel : ViewModel() {
         loadMods(id)
         loadResourcePacks(id)
         loadShaders(id)
+        loadScreenshots(id)
         loadStats(id)
     }
 
@@ -358,21 +359,32 @@ class VersionsViewModel : ViewModel() {
     }
 
     fun loadScreenshots(installationId: String) {
-        val screenshotsDir = MinecraftManager.getDirectory(installationId)
-            .resolve("gameFiles")
-            .resolve("screenshots")
+        viewModelScope.launch {
+            screenshotsState = ScreenshotsState.Loading
+            try {
+                val files = withContext(Dispatchers.IO) {
+                    val screenshotsDir = MinecraftManager.getDirectory(installationId)
+                        .resolve("gameFiles")
+                        .resolve("screenshots")
 
-        try {
-            val files = screenshotsDir.listFiles() ?: return
+                    if (!screenshotsDir.exists() || !screenshotsDir.isDirectory) {
+                        return@withContext emptyList<File>()
+                    }
 
-            if (files.isEmpty()) {
-                screenshotsState = ScreenshotsState.Empty
-                return
+                    screenshotsDir.listFiles()
+                        ?.filter { it.isFile }
+                        ?.toList() ?: emptyList()
+                }
+
+                screenshotsState = if (files.isEmpty()) {
+                    ScreenshotsState.Empty
+                } else {
+                    ScreenshotsState.Loaded(files)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                screenshotsState = ScreenshotsState.Error(e.toString())
             }
-
-            screenshotsState = ScreenshotsState.Loaded(files.toList())
-        } catch(e: Exception) {
-            screenshotsState = ScreenshotsState.Error(e.toString())
         }
     }
 
