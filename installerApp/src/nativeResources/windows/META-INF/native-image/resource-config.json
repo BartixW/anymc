@@ -67,6 +67,8 @@
   }, {
     "pattern":"\\Qskiko-windows-x64.dll.sha256\\E"
   }, {
+    "pattern":".*native_libs/.*"
+  }, {
     "pattern":"java.datatransfer:\\Qsun/datatransfer/resources/flavormap.properties\\E"
   }]},
   "bundles":[{
