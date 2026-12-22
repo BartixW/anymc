@@ -2,14 +2,6 @@
 
 Official landing page and download portal for **AnyMC Launcher** — a simple, modern, and functional launcher for Minecraft: Java Edition.
 
-## Features
-
-- **Modrinth Integration**: Browse and install mods, shaders, and resource packs directly from Modrinth.
-- **Efficient Storage**: Shared file caching between installations to save disk space and accelerate downloads.
-- **Account Flexibility**: Support for Microsoft, Ely.by, and offline accounts.
-- **Mod Loaders**: Built-in support for Fabric, Legacy Fabric, and Forge.
-- **Bilingual**: Fully localized in English and Polish (EN / PL).
-
 ## Tech Stack
 
 - **Framework**: [SolidStart](https://start.solidjs.com) / [SolidJS](https://www.solidjs.com)
