@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #55ff55;
+  --color-background-dirt: #2c2c2c;
+  --color-surface-frame: #555555;
+  --color-surface-highlight: #888888;
+  --color-surface-shadow: #555555;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #bbbbbb;
+
+  --color-control-disabled-background: #444444;
+  --color-control-background: #707070;
+  --color-control-border: #000000;
+  --color-control-highlight: #bbbbbb;
+  --color-control-shadow: #3c3c3c;
+
+  --color-control-primary-disabled-background: #115511;
+  --color-control-primary-background: #33aa33;
+  --color-control-primary-border: #000000;
+  --color-control-primary-highlight: #55ff55;
+  --color-control-primary-shadow: #005500;
+
+  --color-control-destructive-disabled-background: #883333;
+  --color-control-destructive-background: #ba3333;
+  --color-control-destructive-hovered-background: #e05555;
+  --color-control-destructive-border: #000000;
+  --color-control-destructive-highlight: #ff8888;
+  --color-control-destructive-shadow: #771111;
+
+  --color-v1input-background: #000000;
+
+  --color-button-primary-text: #eeeeee;
+  --color-button-primary-background: #128698;
+  --color-button-primary-border: #2195a7;
+  --color-button-primary-outer-border: #1e1e1f;
+  --color-button-primary-shadow: #004e5b;
+
+  --color-button-primary-hover-text: #eeeeee;
+  --color-button-primary-hover-background: #2da1b3;
+  --color-button-primary-hover-border: #39adbf;
+  --color-button-primary-hover-outer-border: #1e1e1f;
+  --color-button-primary-hover-shadow: #004e5b;
+
+  --color-button-primary-pressed-text: #eeeeee;
+  --color-button-primary-pressed-background: #006878;
+  --color-button-primary-pressed-border: #1c90a2;
+  --color-button-primary-pressed-outer-border: #1e1e1f;
+
+  --color-button-secondary-text: #1e1e1f;
+  --color-button-secondary-background: #d0d1d4;
+  --color-button-secondary-border: #e3e3e5;
+  --color-button-secondary-outer-border: #1e1e1f;
+  --color-button-secondary-shadow: #58585a;
+
+  --color-button-secondary-hover-text: #1e1e1f;
+  --color-button-secondary-hover-background: #f4f6f9;
+  --color-button-secondary-hover-border: #fbfbfd;
+  --color-button-secondary-hover-outer-border: #1e1e1f;
+  --color-button-secondary-hover-shadow: #58585a;
+
+  --color-button-secondary-pressed-text: #1e1e1f;
+  --color-button-secondary-pressed-background: #b1b2b5;
+  --color-button-secondary-pressed-border: #e0e0e1;
+  --color-button-secondary-pressed-outer-border: #1e1e1f;
+
+  --color-button-dark-text: #eeeeee;
+  --color-button-dark-background: #343536;
+  --color-button-dark-border: #292a2b;
+  --color-button-dark-outer-border: #1e1e1f;
+  --color-button-dark-shadow: #242526;
+
+  --color-button-dark-hover-text: #eeeeee;
+  --color-button-dark-hover-background: #444546;
+  --color-button-dark-hover-border: #424344;
+  --color-button-dark-hover-outer-border: #1e1e1f;
+  --color-button-dark-hover-shadow: #393a3b;
+
+  --color-button-dark-pressed-text: #eeeeee;
+  --color-button-dark-pressed-background: #2a2b2c;
+  --color-button-dark-pressed-border: #1b1c1d;
+  --color-button-dark-pressed-outer-border: #1e1e1f;
+
+  --color-button-destructive-text: #eeeeee;
+  --color-button-destructive-background: #ca3636;
+  --color-button-destructive-border: #cf4a4a;
+  --color-button-destructive-outer-border: #1e1e1f;
+  --color-button-destructive-shadow: #ad1d1d;
+
+  --color-button-destructive-hover-text: #eeeeee;
+  --color-button-destructive-hover-background: #ff8080;
+  --color-button-destructive-hover-border: #ff9999;
+  --color-button-destructive-hover-outer-border: #1e1e1f;
+  --color-button-destructive-hover-shadow: #ad1d1d;
+
+  --color-button-destructive-pressed-text: #eeeeee;
+  --color-button-destructive-pressed-background: #c02d2d;
+  --color-button-destructive-pressed-border: #cd5757;
+  --color-button-destructive-pressed-outer-border: #1e1e1f;
+
+  --color-button-disabled-text: #48494a;
+  --color-button-disabled-background: #d0d1d4;
+  --color-button-disabled-border: transparent;
+  --color-button-disabled-outer-border: #8c8d90;
+  --color-button-disabled-shadow: #b1b2b5;
+
+  --color-sidebar-item-text: #dddddd;
+  --color-sidebar-item-icon: #dddddd;
+  --color-sidebar-item-selected-bar: #ffffff;
+  --color-sidebar-item-selected-text: #ffffff;
+  --color-sidebar-item-selected-icon: #ffffff;
+
+  --color-top-app-bar-background: #48494a;
+  --color-top-app-bar-border: #6d6d6e;
+  --color-top-app-bar-text: #eeeeee;
+
+  --color-dialog-background: #333333;
+  --color-dialog-border: #1e1e1f;
+  --color-dialog-container-background: #48494a;
+
+  --color-list-item-background: #48494a;
+  --color-list-item-highlight: #5a5b5c;
+  --color-list-item-shadow: #333334;
+
+  --color-dropdown-background: #333333;
+  --color-dropdown-border: #1e1e1f;
+  --color-dropdown-text: #eeeeee;
+  --color-dropdown-inner-border: #454647;
+
+  --color-input-background: #333333;
+  --color-input-border: #1e1e1f;
+  --color-input-text: #eeeeee;
+  --color-input-text-hint: #888888;
+  --color-input-shadow: #252525;
+
+  --color-checkbox-background: #333333;
+  --color-checkbox-border: #1e1e1f;
+
+  --color-generic-primary: #027688;
+  --color-generic-destructive: #ff5555;
+
+  --font-anymc-font: 'AnyMC Font';
+  --font-f77-minecraft: 'F77 Minecraft';
+}
+
+.rendering-pixelated {
+   image-rendering: pixelated;
+}
+
+.hero-grid {
+   background-color: #111513;
+   background-image:
+      linear-gradient(rgba(116, 213, 193, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(116, 213, 193, 0.035) 1px, transparent 1px);
+   background-size: 40px 40px;
+}

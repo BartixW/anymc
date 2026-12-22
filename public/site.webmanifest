@@ -1,0 +1,21 @@
+{
+  "name": "AnyMC Launcher",
+  "short_name": "AnyMC",
+  "description": "Simple, modern and functional launcher for Minecraft: Java Edition with built-in Modrinth browser, Fabric and Forge support.",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#080a09",
+  "theme_color": "#080a09",
+  "icons": [
+    {
+      "src": "./img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
