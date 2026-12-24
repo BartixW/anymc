@@ -60,6 +60,8 @@ import com.bartixw.anymc.core.system.SystemRegistryManager
 import com.bartixw.anymc.core.utils.PlatformUtils
 import com.bartixw.anymc.core.utils.StandardPlatformPaths
 import com.bartixw.anymc.managers.ConfigManager
+import com.bartixw.anymc.rewind.RewindApp
+import com.bartixw.anymc.state.RewindState
 import com.bartixw.anymc.ui.components.v2.Button
 import com.bartixw.anymc.ui.components.v2.ButtonType
 import com.bartixw.anymc.ui.components.v2.Checkbox
@@ -230,6 +232,11 @@ fun main(args: Array<String> = emptyArray()) {
                 appError = throwable
             }
         }
+        var rewindLaunched by remember { mutableStateOf(false) }
+
+        RewindState.onLaunch {
+            rewindLaunched = true
+        }
 
         CompositionLocalProvider(LocalWindowExceptionHandlerFactory provides exceptionHandlerFactory) {
             val state = rememberWindowState(
@@ -355,6 +362,36 @@ fun main(args: Array<String> = emptyArray()) {
                             }
                         },
                         onClose = ::exitApplication,
+                        windowDraggableArea = { modifier, content ->
+                            this@Window.WindowDraggableArea(modifier) {
+                                content()
+                            }
+                        }
+                    )
+                }
+            }
+
+            if (rewindLaunched) {
+                val state = rememberWindowState()
+
+                Window(
+                    onCloseRequest = { rewindLaunched = false },
+                    title = "AnyMC Rewind",
+                    icon = painterResource(Res.drawable.app_icon),
+                    undecorated = true,
+                    state = state
+                ) {
+                    RewindApp(
+                        isMaximized = state.placement == WindowPlacement.Maximized,
+                        onMinimize = { state.isMinimized = true },
+                        onMaximize = {
+                            state.placement = if (state.placement == WindowPlacement.Maximized) {
+                                WindowPlacement.Floating
+                            } else {
+                                WindowPlacement.Maximized
+                            }
+                        },
+                        onClose = { rewindLaunched = false },
                         windowDraggableArea = { modifier, content ->
                             this@Window.WindowDraggableArea(modifier) {
                                 content()

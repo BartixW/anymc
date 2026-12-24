@@ -26,10 +26,6 @@ fun Text(
 ) {
     val mergedStyle = MinecraftTheme.typographyV2.merge(style)
 
-    if (mergedStyle.fontFamily!!.equals(MinecraftTheme.typographyAnyMC)) {
-        // insert checking code
-    }
-
     BasicText(
         text = text,
         modifier = modifier,

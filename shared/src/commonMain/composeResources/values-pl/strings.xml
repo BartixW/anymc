@@ -502,4 +502,45 @@
     <string name="updater_no_found_desc">Używasz najnowszej wersji AnyMC Launcher.</string>
     <string name="updater_rate_limit_title">Ochrona przed limitem żądań</string>
     <string name="updater_rate_limit_desc">Odczekaj kilka minut przed ponownym sprawdzeniem aktualizacji, aby uniknąć ograniczenia liczby żądań przez API GitHub.</string>
+
+    <!-- Rewind -->
+    <string name="rewind_title">ANYMC REWIND 2026</string>
+    <string name="rewind_intro_greeting">Cześć %1$s! Sprawdźmy Twoje statystyki i aktywność w Minecraft.</string>
+    <string name="rewind_intro_subtitle">Kliknij „Dalej”, aby zobaczyć swoje statystyki.</string>
+    <string name="rewind_not_available">Rewind niedostępny</string>
+    <string name="rewind_not_available_desc">Nie zarejestrowano jeszcze żadnych sesji gry, uruchomień launchera ani statystyk światów.\nZagraj w Minecrafta lub uruchom instancje, aby wygenerować dane Rewind!</string>
+    <string name="rewind_time_dedication">CZAS I ZAANGAŻOWANIE</string>
+    <string name="rewind_total_playtime">Całkowity czas gry</string>
+    <string name="rewind_playtime_subtitle">Śledzone aktywne sesje</string>
+    <string name="rewind_game_sessions">Sesje gry</string>
+    <string name="rewind_sessions_subtitle">Zarejestrowane sesje</string>
+    <string name="rewind_launcher_launches">Uruchomienia launchera</string>
+    <string name="rewind_launches_subtitle">Zdarzenia startu aplikacji</string>
+    <string name="rewind_exploration_journey">EKSPLORACJA I PODRÓŻ</string>
+    <string name="rewind_total_distance">Całkowity dystans</string>
+    <string name="rewind_distance_subtitle">Śledzony ruch</string>
+    <string name="rewind_sprinting">Sprint</string>
+    <string name="rewind_sprint_subtitle">Dystans sprintu</string>
+    <string name="rewind_sneaking">Skradanie się</string>
+    <string name="rewind_sneaking_subtitle">Dystans kucania</string>
+    <string name="rewind_survival_crafting">PRZETRWANIE I CRAFTING</string>
+    <string name="rewind_total_deaths">Łączna liczba śmierci</string>
+    <string name="rewind_deaths_subtitle">Zarejestrowane odrodzenia</string>
+    <string name="rewind_top_collected">Najczęściej zbierane</string>
+    <string name="rewind_collected_subtitle">Najczęściej zbierany przedmiot</string>
+    <string name="rewind_instance">INSTANCJE</string>
+    <string name="rewind_longest_instance">Najdłużej grana instancja:</string>
+    <string name="rewind_mods_shaders">MODY I SHADERY</string>
+    <string name="rewind_total_mods">Łącznie modów</string>
+    <string name="rewind_mods_subtitle">Załadowane w instancjach</string>
+    <string name="rewind_favorite_shader">Aktywny shader</string>
+    <string name="rewind_shader_subtitle">Ulepszenie grafiki</string>
+    <string name="rewind_complete">PODSUMOWANIE REWIND</string>
+    <string name="rewind_complete_desc">Świetna robota, %1$s! Zarejestrowano %2$d godzin aktywności.</string>
+    <string name="rewind_badge">ANYMC REWIND 2026</string>
+    <string name="rewind_close_btn">Zamknij i wróć do launchera</string>
+    <string name="rewind_next">Dalej</string>
+    <string name="rewind_previous">Poprzedni</string>
+    <string name="rewind_finish">Zakończ</string>
+    <string name="rewind_slide_counter">Slajd %1$d z %2$d</string>
 </resources>

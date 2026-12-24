@@ -10,6 +10,7 @@ import anymc.shared.generated.resources.settings_adv_refreshed_ui_desc
 import anymc.shared.generated.resources.settings_adv_refreshed_ui_title
 import com.bartixw.anymc.managers.ConfigManager
 import com.bartixw.anymc.screens.settings.v2.SettingsItemV2
+import com.bartixw.anymc.state.RewindState
 import com.bartixw.anymc.ui.components.v2.Button
 import com.bartixw.anymc.ui.components.v2.Checkbox
 import com.bartixw.anymc.ui.components.v2.Text
@@ -42,6 +43,10 @@ fun DebugMainScreen(navController: NavController) {
         Button(
             content = { Text("Icons") },
             onClick = { navController.navigate("debug/icons") }
+        )
+        Button(
+            content = { Text("Open Rewind screen") },
+            onClick = { RewindState.launchRewind() }
         )
         Text("Deprecated features:")
         SettingsItemV2(
