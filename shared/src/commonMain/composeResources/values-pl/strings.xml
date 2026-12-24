@@ -27,6 +27,11 @@
     <string name="main_console_no_logs">Nie ma logów</string>
     <string name="main_welcome_user">Cześć, %1$s!</string>
     <string name="main_welcome_default">Graczu</string>
+    <string name="main_welcome_christmas">Wesołych Świąt, %1$s!</string>
+    <string name="main_welcome_newyear">Szczęśliwego Nowego Roku, %1$s!</string>
+    <string name="main_welcome_halloween">Szczęśliwego Halloween, %1$s!</string>
+    <string name="main_welcome_valentines">Szczęśliwych Walentynek, %1$s!</string>
+    <string name="main_welcome_aprilfools">Wesołego Prima Aprilis, %1$s!</string>
     <string name="main_quickplay_join">Dołącz do ostatniej gry %1$s</string>
     <string name="main_quickplay_singleplayer">jednoosobowej</string>
     <string name="main_quickplay_multiplayer">wieloosobowej</string>

@@ -27,6 +27,11 @@
     <string name="main_console_close">Close</string>
     <string name="main_welcome_user">Hello, %1$s!</string>
     <string name="main_welcome_default">Player</string>
+    <string name="main_welcome_christmas">Merry Christmas, %1$s!</string>
+    <string name="main_welcome_newyear">Happy New Year, %1$s!</string>
+    <string name="main_welcome_halloween">Happy Halloween, %1$s!</string>
+    <string name="main_welcome_valentines">Happy Valentine\'s Day, %1$s!</string>
+    <string name="main_welcome_aprilfools">Happy April Fools\', %1$s!</string>
     <string name="main_quickplay_join">Join last %1$s game</string>
     <string name="main_quickplay_singleplayer">singleplayer</string>
     <string name="main_quickplay_multiplayer">multiplayer</string>

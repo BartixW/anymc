@@ -70,8 +70,13 @@ import anymc.shared.generated.resources.main_status_killing
 import anymc.shared.generated.resources.main_status_launched
 import anymc.shared.generated.resources.main_status_launching
 import anymc.shared.generated.resources.main_status_ready
+import anymc.shared.generated.resources.main_welcome_aprilfools
+import anymc.shared.generated.resources.main_welcome_christmas
 import anymc.shared.generated.resources.main_welcome_default
+import anymc.shared.generated.resources.main_welcome_halloween
+import anymc.shared.generated.resources.main_welcome_newyear
 import anymc.shared.generated.resources.main_welcome_user
+import anymc.shared.generated.resources.main_welcome_valentines
 import anymc.shared.generated.resources.nbt_cancel
 import anymc.shared.generated.resources.notice
 import anymc.shared.generated.resources.status_asset_dl
@@ -126,6 +131,7 @@ import com.bartixw.anymc.ui.components.v2.LoadingIndicator
 import com.bartixw.anymc.ui.components.v2.Text
 import com.bartixw.anymc.ui.theme.MinecraftTheme
 import com.bartixw.anymc.utils.DateTimeFormatterUtil
+import java.time.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -241,11 +247,26 @@ fun HomeTab(
                 )
             }
         }
+        val today = remember { LocalDate.now() }
+        val month = today.monthValue
+        val day = today.dayOfMonth
+
+        val welcomeRes = remember(month, day) {
+            when {
+                month == 12 && day in 24..26 -> Res.string.main_welcome_christmas
+                (month == 12 && day == 31) || (month == 1 && day in 1..2) -> Res.string.main_welcome_newyear
+                month == 10 && day in 30..31 -> Res.string.main_welcome_halloween
+                month == 2 && day == 14 -> Res.string.main_welcome_valentines
+                month == 4 && day == 1 -> Res.string.main_welcome_aprilfools
+                else -> Res.string.main_welcome_user
+            }
+        }
+
         Box(Modifier.padding(16.dp)) {
             Box(Modifier.background(Color.Black.copy(0.7f))) {
                 Text(
                     text = stringResource(
-                        Res.string.main_welcome_user,
+                        welcomeRes,
                         activeAccount?.username ?: stringResource(Res.string.main_welcome_default)
                     ),
                     style = MinecraftTheme.typographyPixel,
