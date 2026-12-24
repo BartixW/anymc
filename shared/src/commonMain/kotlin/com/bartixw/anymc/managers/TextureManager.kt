@@ -56,7 +56,7 @@ object TextureManager {
         }
     }
 
-    suspend fun ensureTexturesDownloaded(): Boolean = downloadMutex.withLock {
+    suspend fun ensureTexturesDownloaded(onProgress: ((String) -> Unit)? = null): Boolean = downloadMutex.withLock {
         withContext(Dispatchers.IO) {
             if (hasAllTextures()) {
                 return@withContext true
@@ -67,6 +67,7 @@ object TextureManager {
             }
 
             try {
+                onProgress?.invoke("Fetching version manifest...")
                 // 1. Fetch version manifest from Mojang official server
                 val manifestResponse = client.get("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")
                 if (manifestResponse.status.value != 200) return@withContext false
@@ -80,6 +81,7 @@ object TextureManager {
 
                 val versionUrl = targetVersionObj["url"]?.jsonPrimitive?.content ?: return@withContext false
 
+                onProgress?.invoke("Fetching client metadata...")
                 val versionResponse = client.get(versionUrl)
                 if (versionResponse.status.value != 200) return@withContext false
 
@@ -87,9 +89,11 @@ object TextureManager {
                 val clientDownloadObj = versionJson["downloads"]?.jsonObject?.get("client")?.jsonObject ?: return@withContext false
                 val clientJarUrl = clientDownloadObj["url"]?.jsonPrimitive?.content ?: return@withContext false
 
+                onProgress?.invoke("Downloading Minecraft assets...")
                 val jarBytes: ByteArray = client.get(clientJarUrl).body()
                 if (jarBytes.isEmpty()) return@withContext false
 
+                onProgress?.invoke("Extracting textures...")
                 val extractedData = mutableMapOf<String, ByteArray>()
                 var sideOverlayBytes: ByteArray? = null
 

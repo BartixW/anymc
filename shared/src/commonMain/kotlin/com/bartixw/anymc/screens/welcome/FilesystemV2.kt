@@ -7,23 +7,21 @@ package com.bartixw.anymc.screens.welcome
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import anymc.shared.generated.resources.*
-import com.bartixw.anymc.ui.components.McButton
-import com.bartixw.anymc.ui.components.McLoadingIndicator
-import com.bartixw.anymc.ui.components.McText
 import com.bartixw.anymc.core.utils.PlatformUtils
 import com.bartixw.anymc.ui.components.v2.Button
 import com.bartixw.anymc.ui.components.v2.ButtonType
@@ -42,14 +40,14 @@ fun WelcomeFilesystemScreenV2(
     LaunchedEffect(Unit) {
         viewModel.navigationEvent.collect {
             delay(400.milliseconds)
-            navController.navigate("welcome/actions") {
+            navController.navigate("welcome/download_textures") {
                 popUpTo("welcome/filesystem") { inclusive = true }
             }
         }
     }
 
     Column(
-        Modifier.padding(80.dp).fillMaxSize(),
+        Modifier.padding(48.dp).fillMaxSize(),
         verticalArrangement = Arrangement.SpaceAround,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -65,18 +63,42 @@ fun WelcomeFilesystemScreenV2(
                 }
             }
             is WelcomeFilesystemViewModel.UiState.NeedsSudo -> {
-                Text(stringResource(Res.string.welcome_fs_sudo_needed, PlatformUtils.sharedStorageDirectory.absolutePath))
-                Button(
-                    content = { Text(stringResource(Res.string.welcome_fs_create_dir)) },
-                    onClick = { viewModel.createSharedStorage() }
+                Text(
+                    text = stringResource(Res.string.welcome_fs_sudo_needed, PlatformUtils.sharedStorageDirectory.absolutePath),
+                    style = MinecraftTheme.typographyPixel.copy(textAlign = TextAlign.Center)
                 )
+                Row(horizontalArrangement = Arrangement.Center) {
+                    Button(
+                        content = { Text(stringResource(Res.string.welcome_fs_create_dir)) },
+                        type = ButtonType.Hero,
+                        onClick = { viewModel.createSharedStorage() }
+                    )
+                    Spacer(Modifier.width(16.dp))
+                    Button(
+                        content = { Text(stringResource(Res.string.welcome_fs_use_fallback)) },
+                        type = ButtonType.Secondary,
+                        onClick = { viewModel.useFallbackStorage() }
+                    )
+                }
             }
             is WelcomeFilesystemViewModel.UiState.Error -> {
-                Text(stringResource(Res.string.welcome_fs_error))
-                Button(
-                    content = { Text(stringResource(Res.string.common_retry)) },
-                    onClick = { viewModel.createSharedStorage() }
+                Text(
+                    text = stringResource(Res.string.welcome_fs_error),
+                    style = MinecraftTheme.typographyPixel.copy(textAlign = TextAlign.Center)
                 )
+                Row(horizontalArrangement = Arrangement.Center) {
+                    Button(
+                        content = { Text(stringResource(Res.string.common_retry)) },
+                        type = ButtonType.Hero,
+                        onClick = { viewModel.createSharedStorage() }
+                    )
+                    Spacer(Modifier.width(16.dp))
+                    Button(
+                        content = { Text(stringResource(Res.string.welcome_fs_use_fallback)) },
+                        type = ButtonType.Secondary,
+                        onClick = { viewModel.useFallbackStorage() }
+                    )
+                }
             }
         }
     }

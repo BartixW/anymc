@@ -83,7 +83,7 @@ fun EulaScreen(navController: NavController) {
                     type = ButtonType.Hero,
                     onClick = {
                         ConfigManager.update { it.copy(eulaAccepted = true) }
-                        navController.navigate("welcome/download_textures") {
+                        navController.navigate("welcome/filesystem") {
                             popUpTo("welcome/eula") { inclusive = true }
                         }
                     },

@@ -149,6 +149,14 @@
     <string name="welcome_fs_sudo_needed">You need to give this launcher sudo permissions, so we can create required shared storage directory (%1$s). Press the button below to do it.</string>
     <string name="welcome_fs_create_dir">Create directory</string>
     <string name="welcome_fs_error">Failed to create shared directory. Please try again.</string>
+    <string name="welcome_fs_use_fallback">Use user directory fallback</string>
+    <string name="texture_download_failed">Failed to download official Minecraft textures. Please check your internet connection.</string>
+    <string name="texture_download_retry">Retry download</string>
+    <string name="texture_download_skip">Skip for now</string>
+    <string name="welcome_actions_continue_main">Continue to launcher</string>
+    <string name="home_textures_required_title">3D Home Screen Textures Required</string>
+    <string name="home_textures_required_desc">Minecraft assets and textures are needed to render the 3D home environment.</string>
+    <string name="home_textures_download_button">Download Textures</string>
 
     <!-- Installation Creation -->
     <string name="versions_create_type_title">Choose installation type</string>

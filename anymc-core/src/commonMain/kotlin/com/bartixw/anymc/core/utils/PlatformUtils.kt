@@ -95,10 +95,16 @@ object PlatformUtils {
      */
     val userDataDirectory: File get() = paths.userDataDirectory
 
+    private var fallbackSharedDirectory: File? = null
+
+    fun useUserFallbackSharedStorage() {
+        fallbackSharedDirectory = userDataDirectory.resolve("shared").also { it.mkdirs() }
+    }
+
     /**
      * Program data for all users WITHOUT admin privileges
      */
-    val sharedStorageDirectory: File get() = paths.sharedStorageDirectory
+    val sharedStorageDirectory: File get() = fallbackSharedDirectory ?: paths.sharedStorageDirectory
 
     fun getCurrentOS(): String {
         val os = System.getProperty("os.name").lowercase()

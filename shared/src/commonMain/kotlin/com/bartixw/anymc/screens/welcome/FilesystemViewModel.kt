@@ -39,7 +39,11 @@ class WelcomeFilesystemViewModel : ViewModel() {
         checkAndInitializeSetup()
     }
 
-    private fun checkAndInitializeSetup() {
+    fun checkAndInitializeSetup() {
+        viewModelScope.launch(Dispatchers.Main) {
+            uiState = UiState.Checking
+        }
+
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 Files.createDirectories(Path(PlatformUtils.userDataDirectory.path))
@@ -67,8 +71,6 @@ class WelcomeFilesystemViewModel : ViewModel() {
     }
 
     fun createSharedStorage() {
-        if (uiState == UiState.Checking) return
-
         viewModelScope.launch(Dispatchers.Main) {
             uiState = UiState.Checking
         }
@@ -76,15 +78,20 @@ class WelcomeFilesystemViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             val targetPath = PlatformUtils.sharedStorageDirectory.path
             try {
-                val command = "mkdir -p $targetPath && chmod -R 777 $targetPath/.."
-                val process = ProcessBuilder("pkexec", "sh", "-c", command).start()
-
-                val exitCode = process.waitFor()
-                if (exitCode == 0) {
+                if (!isLinux) {
+                    Files.createDirectories(Path(targetPath))
                     _navigationEvent.emit(Unit)
                 } else {
-                    withContext(Dispatchers.Main) {
-                        uiState = UiState.Error
+                    val command = "mkdir -p \"$targetPath\" && chmod 777 \"$targetPath\""
+                    val process = ProcessBuilder("pkexec", "sh", "-c", command).start()
+
+                    val exitCode = process.waitFor()
+                    if (exitCode == 0) {
+                        _navigationEvent.emit(Unit)
+                    } else {
+                        withContext(Dispatchers.Main) {
+                            uiState = UiState.Error
+                        }
                     }
                 }
             } catch (e: Exception) {
@@ -92,6 +99,38 @@ class WelcomeFilesystemViewModel : ViewModel() {
                 withContext(Dispatchers.Main) {
                     uiState = UiState.Error
                 }
+            }
+        }
+    }
+
+    fun useFallbackStorage() {
+        viewModelScope.launch(Dispatchers.Main) {
+            uiState = UiState.Checking
+        }
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                PlatformUtils.useUserFallbackSharedStorage()
+                Files.createDirectories(Path(PlatformUtils.userDataDirectory.path))
+                Files.createDirectories(Path(PlatformUtils.sharedStorageDirectory.path))
+                _navigationEvent.emit(Unit)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                withContext(Dispatchers.Main) {
+                    uiState = UiState.Error
+                }
+            }
+        }
+    }
+
+    companion object {
+        fun isFilesystemReady(): Boolean {
+            return try {
+                val userDir = PlatformUtils.userDataDirectory
+                val sharedDir = PlatformUtils.sharedStorageDirectory
+                userDir.exists() && userDir.canWrite() && sharedDir.exists() && sharedDir.canWrite()
+            } catch (_: Exception) {
+                false
             }
         }
     }

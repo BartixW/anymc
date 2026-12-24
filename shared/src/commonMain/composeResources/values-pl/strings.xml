@@ -145,6 +145,14 @@
     <string name="welcome_fs_sudo_needed">Musisz nadać uprawnienia sudo, aby launcher mógł stworzyć folder współdzielony (%1$s). Naciśnij przycisk poniżej, aby to zrobić.</string>
     <string name="welcome_fs_create_dir">Stwórz folder</string>
     <string name="welcome_fs_error">Nie udało się stworzyć folderu. Spróbuj ponownie.</string>
+    <string name="welcome_fs_use_fallback">Użyj folderu użytkownika</string>
+    <string name="texture_download_failed">Nie udało się pobrać oficjalnych tekstur Minecrafta. Sprawdź połączenie z internetem.</string>
+    <string name="texture_download_retry">Spróbuj ponownie</string>
+    <string name="texture_download_skip">Pomiń na razie</string>
+    <string name="welcome_actions_continue_main">Przejdź do launchera</string>
+    <string name="home_textures_required_title">Wymagane tekstury dla ekranu 3D</string>
+    <string name="home_textures_required_desc">Zasoby i tekstury Minecrafta są wymagane do wyświetlania środowiska 3D.</string>
+    <string name="home_textures_download_button">Pobierz tekstury</string>
 
     <!-- Installation Creation -->
     <string name="versions_create_type_title">Wybierz typ instalacji</string>

@@ -126,6 +126,7 @@ import com.bartixw.anymc.screens.welcome.DownloadTexturesScreen
 import com.bartixw.anymc.screens.welcome.EulaScreen
 import com.bartixw.anymc.screens.welcome.WelcomeActionsScreenV2
 import com.bartixw.anymc.screens.welcome.WelcomeFilesystemScreenV2
+import com.bartixw.anymc.screens.welcome.WelcomeFilesystemViewModel
 import com.bartixw.anymc.screens.welcome.WelcomeInstallingScreen
 import com.bartixw.anymc.screens.welcome.WelcomeScreenV2
 import com.bartixw.anymc.ui.components.McIcon
@@ -191,6 +192,7 @@ fun App(
 
     val startDestination = when {
         !ConfigManager.data.value.eulaAccepted -> "welcome/eula"
+        !WelcomeFilesystemViewModel.isFilesystemReady() -> "welcome/filesystem"
         !TextureManager.hasAllTextures() -> "welcome/download_textures"
         ConfigManager.data.value.isNew -> "welcome"
         else -> "main"
@@ -207,7 +209,7 @@ fun App(
 
     LaunchedEffect(Unit) {
         AccountManager.refreshActiveAccount()
-        if (ConfigManager.data.value.eulaAccepted && TextureManager.hasAllTextures()) {
+        if (ConfigManager.data.value.eulaAccepted && WelcomeFilesystemViewModel.isFilesystemReady() && TextureManager.hasAllTextures()) {
             Mc3DController.init()
         }
         if (ConfigManager.data.value.controllerSupport) {

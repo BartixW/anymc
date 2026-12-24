@@ -63,7 +63,7 @@ fun WelcomeScreenV2(navController: NavController) {
                 }
             },
             type = ButtonType.Hero,
-            onClick = { navController.navigate("welcome/filesystem") }
+            onClick = { navController.navigate("welcome/actions") }
         )
     }
 }

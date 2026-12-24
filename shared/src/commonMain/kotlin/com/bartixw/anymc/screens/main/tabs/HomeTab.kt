@@ -52,6 +52,9 @@ import androidx.navigation.NavController
 import anymc.shared.generated.resources.Res
 import anymc.shared.generated.resources.common_error
 import anymc.shared.generated.resources.common_ok
+import anymc.shared.generated.resources.home_textures_download_button
+import anymc.shared.generated.resources.home_textures_required_desc
+import anymc.shared.generated.resources.home_textures_required_title
 import anymc.shared.generated.resources.ic_chevron_up
 import anymc.shared.generated.resources.ic_console
 import anymc.shared.generated.resources.ic_more_options
@@ -108,6 +111,7 @@ import com.bartixw.anymc.dataclasses.LauncherState
 import com.bartixw.anymc.managers.AccountManager
 import com.bartixw.anymc.managers.MinecraftManager
 import com.bartixw.anymc.managers.SkinManager
+import com.bartixw.anymc.managers.TextureManager
 import com.bartixw.anymc.mc3d.Mc3DController
 import com.bartixw.anymc.minecraft.data.Account
 import com.bartixw.anymc.minecraft.data.DownloadStatus
@@ -210,41 +214,69 @@ fun HomeTab(
         Mc3DController.currentTarget = Mc3DController.RenderTarget.MAIN_MAP
     }
 
+    val hasTextures = remember { TextureManager.hasAllTextures() }
+
     Box(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.fillMaxSize().padding(bottom = 64.dp)) {
-            val density = LocalDensity.current
-            val width = with(density) { maxWidth.toPx() }.toInt()
-            val height = with(density) { maxHeight.toPx() }.toInt()
+            if (!hasTextures) {
+                Column(
+                    modifier = Modifier.align(Alignment.Center).padding(32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = stringResource(Res.string.home_textures_required_title),
+                        style = MinecraftTheme.typographyPixel.copy(fontSize = 20.sp, textAlign = TextAlign.Center)
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(Res.string.home_textures_required_desc),
+                        style = TextStyle(textAlign = TextAlign.Center)
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    Button(
+                        content = { Text(stringResource(Res.string.home_textures_download_button)) },
+                        type = ButtonType.Hero,
+                        onClick = {
+                            navController.navigate("welcome/download_textures")
+                        }
+                    )
+                }
+            } else {
+                val density = LocalDensity.current
+                val width = with(density) { maxWidth.toPx() }.toInt()
+                val height = with(density) { maxHeight.toPx() }.toInt()
 
-            LaunchedEffect(width, height) {
-                Mc3DController.resize(width, height)
-            }
+                LaunchedEffect(width, height) {
+                    Mc3DController.resize(width, height)
+                }
 
-            val liveAlpha by animateFloatAsState(
-                targetValue = if (showLive) 1f else 0f,
-                animationSpec = tween(500)
-            )
-
-            if (liveAlpha != 1f && !isCacheValid) {
-                LoadingIndicator(
-                    modifier = Modifier.align(Alignment.Center)
+                val liveAlpha by animateFloatAsState(
+                    targetValue = if (showLive) 1f else 0f,
+                    animationSpec = tween(500)
                 )
-            }
 
-            if (isCacheValid && cachedBitmap != null && liveAlpha < 1f) {
-                Image(
-                    bitmap = cachedBitmap,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
+                if (liveAlpha != 1f && !isCacheValid) {
+                    LoadingIndicator(
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
 
-            if (frame != null && liveAlpha > 0f) {
-                Image(
-                    bitmap = frame,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize().alpha(liveAlpha)
-                )
+                if (isCacheValid && cachedBitmap != null && liveAlpha < 1f) {
+                    Image(
+                        bitmap = cachedBitmap,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                if (frame != null && liveAlpha > 0f) {
+                    Image(
+                        bitmap = frame,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize().alpha(liveAlpha)
+                    )
+                }
             }
         }
         val today = remember { LocalDate.now() }

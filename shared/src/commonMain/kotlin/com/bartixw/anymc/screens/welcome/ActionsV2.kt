@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,7 +31,6 @@ import anymc.shared.generated.resources.*
 import com.bartixw.anymc.managers.AccountManager
 import com.bartixw.anymc.managers.ConfigManager
 import com.bartixw.anymc.managers.MinecraftManager
-import com.bartixw.anymc.minecraft.data.DownloadStatus
 import com.bartixw.anymc.minecraft.data.StatusType
 import com.bartixw.anymc.screens.v2.dialogs.NewAccountDialog
 import com.bartixw.anymc.screens.v2.dialogs.NewInstallationDialog
@@ -55,7 +55,7 @@ fun WelcomeActionsScreenV2(navController: NavController) {
     LaunchedEffect(downloadStatus.type) {
         if (downloadStatus.type != StatusType.IDLE && !installTriggered) {
             installTriggered = true
-            ConfigManager.update { it.copy(isNew = false)}
+            ConfigManager.update { it.copy(isNew = false) }
             navController.navigate("welcome/installing") {
                 popUpTo(0) {
                     inclusive = true
@@ -75,11 +75,11 @@ fun WelcomeActionsScreenV2(navController: NavController) {
     )
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Column {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = stringResource(Res.string.welcome_actions_title),
                 style = MinecraftTheme.typographyPixel
@@ -97,12 +97,12 @@ fun WelcomeActionsScreenV2(navController: NavController) {
 
                     if (!accountAdded) Icon(Res.drawable.ic_chevron_right, null, Modifier.size(32.dp))
                 },
-                modifier = Modifier
-                    .fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 baseModifier = if (accountAdded) Modifier else Modifier.clickable {
                     accountPopup = true
                 }
             )
+            Spacer(Modifier.height(8.dp))
             ListItem(
                 content = {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -115,13 +115,25 @@ fun WelcomeActionsScreenV2(navController: NavController) {
 
                     Icon(Res.drawable.ic_chevron_right, null, Modifier.size(32.dp))
                 },
-                modifier = Modifier
-                    .fillMaxWidth(),
-                baseModifier = Modifier
-                    .clickable {
-                        installationPopup = true
-                    }
+                modifier = Modifier.fillMaxWidth(),
+                baseModifier = Modifier.clickable {
+                    installationPopup = true
+                }
             )
         }
+
+        Button(
+            content = { Text(stringResource(Res.string.welcome_actions_continue_main)) },
+            type = ButtonType.Hero,
+            onClick = {
+                ConfigManager.update { it.copy(isNew = false) }
+                navController.navigate("main") {
+                    popUpTo(0) {
+                        inclusive = true
+                    }
+                    launchSingleTop = true
+                }
+            }
+        )
     }
 }
