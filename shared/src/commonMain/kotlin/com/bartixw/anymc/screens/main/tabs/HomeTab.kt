@@ -236,7 +236,7 @@ fun HomeTab(
                     Spacer(Modifier.height(16.dp))
                     Button(
                         content = { Text(stringResource(Res.string.home_textures_download_button)) },
-                        type = ButtonType.Hero,
+                        type = ButtonType.Secondary,
                         onClick = {
                             navController.navigate("welcome/download_textures")
                         }

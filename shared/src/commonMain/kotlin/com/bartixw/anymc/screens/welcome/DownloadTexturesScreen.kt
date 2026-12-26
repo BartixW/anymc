@@ -90,7 +90,7 @@ fun DownloadTexturesScreen(navController: NavController) {
             Row(horizontalArrangement = Arrangement.Center) {
                 Button(
                     content = { Text(stringResource(Res.string.texture_download_retry)) },
-                    type = ButtonType.Hero,
+                    type = ButtonType.Primary,
                     onClick = { triggerDownload++ }
                 )
                 Spacer(Modifier.width(16.dp))
